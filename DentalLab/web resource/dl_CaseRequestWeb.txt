@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalLab Pro - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #A08561;
+            /* Gold Main */
+            --primary-hover: #2B170C;
+            /* Gold 600 */
+            --primary-light: #F8E5CA;
+            /* Gold 100 */
+            --secondary: #49604C;
+            /* Green Main */
+            --bg-color: #F7F7F7;
+            /* Black 200 */
+            --sidebar-bg: #ffffff;
+            --surface: #ffffff;
+            --text-dark: #211C1E;
+            /* Black 600 */
+            --text-muted: #707070;
+            /* Black 500 */
+            --border-color: #EDEDED;
+            /* Black 300 */
+            --hover-bg: #F7F7F7;
+            /* Black 200 */
+
+            --success: #1FC16B;
+            --warning: #FB9237;
+            --danger: #FB3748;
+            --info: #A4A996;
+            /* Green 300 */
+
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 70px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #cbd5e1;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* --- KPI SUMMARY ROW --- */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .kpi-tit {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-val {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .kpi-card.highlight {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .kpi-card.highlight:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: var(--primary-hover);
+        }
+
+        .kpi-card.highlight .kpi-val {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        /* --- STYLED DATA GRID --- */
+        .grid-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .grid-header-actions {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 16px 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 24px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        tr.main-row {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        tr.main-row:hover {
+            background: var(--hover-bg);
+        }
+
+        tr.main-row.expanded {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+        }
+
+        tr.main-row.expanded td {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .bg-new {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .bg-prog {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .bg-remake {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .bg-rejected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .bg-delay {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .bg-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .bg-success {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        /* Pagination Styles */
+        .pagination-btn {
+            padding: 6px 12px !important;
+            border: 1px solid var(--border-color) !important;
+            background: white !important;
+            color: var(--text-dark) !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            transition: all 0.2s !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: var(--primary) !important;
+            color: var(--primary) !important;
+            background: var(--primary-light) !important;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+        }
+
+        .expand-icon {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            background: #e2e8f0;
+            transition: transform 0.2s;
+        }
+
+        tr.expanded .expand-icon {
+            transform: rotate(90deg);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- SUBGRID --- */
+        .subgrid-wrapper {
+            background: #f8fafc;
+            padding: 24px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .subgrid-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        tr.expanded+tr .subgrid-wrapper {
+            display: block;
+        }
+
+        .sub-table {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .sub-table th {
+            background: white;
+            font-size: 0.8rem;
+            padding: 12px 16px;
+        }
+
+        .sub-table td {
+            padding: 12px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* --- CREATE REQUEST MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-overlay.compact .modal-container {
+            width: 760px;
+            max-width: 95vw;
+            height: auto;
+            max-height: 92vh;
+        }
+
+        .modal-container {
+            width: 1200px;
+            max-width: 98vw;
+            height: 95vh;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-height: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* --- TOOTH CHART LAYOUT --- */
+        .tooth-chart-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .tooth-chart-container {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        #dental-chart-svg {
+            width: 100%;
+            min-height: 460px;
+        }
+
+        .selection-summary-container {
+            width: 220px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .modal-form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .modal-form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .modal-form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            background: #f8fafc;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* 3D PURE SVG TOOTH SELECTOR STYLING */
+        .tooth-selector-area {
+            margin-top: 10px;
+        }
+
+        .jaw-photos-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .jaw-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        .jaw-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .svg-container {
+            width: 100%;
+            height: 350px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .svg-tooth {
+            fill: url(#enamelGradient);
+            stroke: #cbd5e1;
+            stroke-width: 1.5;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .svg-tooth:hover {
+            fill: var(--primary-light);
+            stroke: var(--primary);
+            transform: scale(1.05);
+            transform-origin: center;
+            filter: drop-shadow(0px 8px 8px rgba(15, 118, 110, 0.3));
+        }
+
+        .svg-tooth.selected {
+            fill: var(--primary);
+            stroke: #042f2e;
+            stroke-width: 2;
+            filter: drop-shadow(0px 4px 6px rgba(15, 118, 110, 0.5));
+        }
+
+        .tooth-label {
+            font-size: 10px;
+            font-weight: 700;
+            fill: var(--text-muted);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .svg-tooth.selected+.tooth-label {
+            fill: white;
+        }
+
+        .modal-footer {
+            padding: 24px 30px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            background: #f8fafc;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(15, 118, 110, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(15, 118, 110, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* --- SELECTION SUMMARY --- */
+        .selection-layout {
+            display: grid;
+            grid-template-columns: 1fr 240px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .selection-summary-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 400px;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .summary-header h4 {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .count-badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tooth-chip {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            animation: chipPop 0.2s ease-out;
+        }
+
+        @keyframes chipPop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .empty-selection {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-style: italic;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* TOOTH ARCH CSS CIRCLES */
+        .tooth-arch {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 5px;
+            padding: 0 10px;
+        }
+
+        .arch-lower {
+            align-items: flex-start;
+        }
+
+        .tc {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            transition: all 0.18s ease;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .tc:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.12);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+        }
+
+        .tc-sel {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.4);
+        }
+
+        .tc-sel:hover {
+            background: var(--primary-hover);
+            color: white;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px 20px;
+        }
+
+        .meta-grid p {
+            font-size: 0.9rem;
+        }
+
+        /* SEARCHABLE DROPDOWN STYLES */
+        .search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.2s;
+        }
+
+        .search-item:hover {
+            background: var(--primary-light);
+        }
+
+        .search-item .pt-name {
+            font-weight: 600;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .search-item .pt-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .search-item .pt-region {
+            float: right;
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 992px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 15px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px !important;
+            }
+            .topbar {
+                padding: 0 16px !important;
+            }
+            .grid-header-actions {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 12px;
+                padding: 16px !important;
+            }
+            .grid-header-actions > div {
+                width: 100% !important;
+            }
+            .grid-header-actions input {
+                width: 100% !important;
+            }
+            .table-responsive {
+                overflow-x: auto;
+            }
+            /* Modal Responsiveness */
+            .modal-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+            }
+            .modal-body {
+                padding: 16px !important;
+            }
+            .modal-footer {
+                padding: 16px !important;
+            }
+            .modal-form-grid,
+            .modal-form-grid-3,
+            .modal-form-grid-2 {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+            /* Tooth Chart Layout Stack */
+            .tooth-chart-layout {
+                flex-direction: column !important;
+                gap: 16px !important;
+            }
+            .tooth-chart-container {
+                width: 100% !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+            .selection-summary-container {
+                width: 100% !important;
+                min-height: unset !important;
+            }
+            #dental-chart-svg {
+                min-height: unset !important;
+                width: 860px !important;
+                height: 500px !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .kpi-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1 class="page-title">Active Requests</h1>
+            <!-- User Profile Removed -->
+        </header>
+
+        <div class="content-area">
+
+            <div class="kpi-grid" style="grid-template-columns: repeat(6, 1fr);">
+                <div class="kpi-card highlight" onclick="openModal()">
+                    <span style="font-size: 2rem;">+</span>
+                    <span style="font-weight: 600; font-size: 1.1rem;">Create Case</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-tit">New Requests</span>
+                    <span class="kpi-val" style="color: var(--primary);" id="kpi-new">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-tit">Remakes</span>
+                    <span class="kpi-val" style="color: var(--warning);" id="kpi-remake">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-tit">Fail Remake</span>
+                    <span class="kpi-val" style="color: var(--danger);" id="kpi-failremake">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-tit">Rejected</span>
+                    <span class="kpi-val" style="color: var(--danger);" id="kpi-rejected">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-tit">Done</span>
+                    <span class="kpi-val" style="color: var(--success);" id="kpi-done">0</span>
+                </div>
+            </div>
+
+            <!-- Sleek Master Detail Grid -->
+            <div class="grid-wrapper">
+                <div class="grid-header-actions">
+                    <div class="grid-title">Recent Submissions</div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <div style="position: relative;">
+                            <i class="fa-solid fa-magnifying-glass"
+                                style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
+                            <input type="text" id="gridSearchInput"
+                                placeholder="Search by case ID, patient name, code or phone..."
+                                oninput="handleGridSearch(this.value)"
+                                style="padding: 8px 16px 8px 36px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; min-width: 300px; font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;"
+                                onfocus="this.style.borderColor='var(--primary)'"
+                                onblur="this.style.borderColor='var(--border-color)'">
+                        </div>
+                        <button class="btn btn-ghost" style="padding: 8px 14px; font-size: 0.85rem;"
+                            onclick="document.getElementById('gridSearchInput').value=''; filterCasesClientSide('');">Clear</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;"></th>
+                                <th>Case ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Service</th>
+                                <th>Request Date</th>
+                                <th>Delivery Due</th>
+                                <th>Status</th>
+                                <th style="width: 110px; text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="case-grid-body">
+                            <!-- Dynamic Content Rendered Here via fetchCases() -->
+                            <tr>
+                                <td colspan="9" style="text-align:center; padding:40px; color:var(--text-muted);">
+                                    Loading Dataverse Cases...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination Controls -->
+                <div class="pagination-bar" id="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-top: 1px solid var(--border-color); background: #f8fafc;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;" id="pagination-info">
+                        Showing 0 to 0 of 0 entries
+                    </div>
+                    <div style="display: flex; gap: 8px;" id="pagination-buttons">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- CREATE REQUEST MODAL -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Create Laboratory Request</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- ROW 1: Patient, Doctor, Specialty, Service -->
+                <div class="modal-form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        <div class="search-container">
+                            <input type="text" class="form-input" id="ptSearchInput"
+                                placeholder="Search by name, code or phone..." oninput="filterPatients(this.value)"
+                                onfocus="showResults()">
+                            <input type="hidden" id="reqPatientId">
+                            <input type="hidden" id="reqPatientSource" value="ksa">
+                            <div class="search-results" id="ptSearchResults">
+                                <!-- Results populated by filterPatients -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Doctor *</label>
+                        <select class="form-select" id="reqDoctor" disabled>
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sub-Speciality *</label>
+                        <select class="form-select" id="reqSpecialty">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service *</label>
+                        <select class="form-select" id="reqService">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ROW 2: Priority, Status, Shade, Dates -->
+                <div class="modal-form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="reqPriority">
+                            <option value="1">1 (Normal)</option>
+                            <option value="2">2 (Urgent)</option>
+                            <option value="3">3 (Top Priority)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="reqStatus">
+                            <option value="121840000">New</option>
+                            <option value="121840004">Remake</option>
+                            <option value="121840006">Fail Remake</option>
+                            <option value="121840005">Rejected</option>
+                            <option value="121840007">Done</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shade</label>
+                        <select class="form-select" id="reqShade">
+                            <option value="121840000">A1</option>
+                            <option value="121840001">A2</option>
+                            <option value="121840002">A3</option>
+                            <option value="121840003">A3.5</option>
+                            <option value="121840004">A4</option>
+                            <option value="121840005">B1</option>
+                            <option value="121840006">B2</option>
+                            <option value="121840007">B3</option>
+                            <option value="121840008">B4</option>
+                            <option value="121840009">C1</option>
+                            <option value="121840010">C2</option>
+                            <option value="121840011">C3</option>
+                            <option value="121840012">C4</option>
+                            <option value="121840013">D2</option>
+                            <option value="121840014">D3</option>
+                            <option value="121840015">D4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Request Date *</label>
+                        <input type="datetime-local" class="form-input" id="reqDateTime" disabled>
+                    </div>
+                </div>
+
+                <!-- ROW 3: Delivery + Description -->
+                <div class="modal-form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Delivery Date *</label>
+                        <input type="datetime-local" class="form-input" id="reqDelivery">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Clinical Description</label>
+                        <textarea class="form-textarea" rows="2" id="reqDetails"
+                            placeholder="Specific instructions..."></textarea>
+                    </div>
+                </div>
+
+                <!-- REMAKE DETAILS SECTION (Hidden by default, shown if case is a remake) -->
+                <div class="modal-form-grid-2" id="formRemakeDetailsSection" style="display: none; background: #fff5f5; border: 1px solid #feb2b2; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                    <div class="form-group">
+                        <label class="form-label" style="color: #c53030; font-weight: 600;">Remake Reason</label>
+                        <input type="text" class="form-input" id="formRemakeReason" disabled style="background: white; color: #c53030; font-weight: 600; border-color: #feb2b2;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="color: #c53030; font-weight: 600;">Remake Notes</label>
+                        <textarea class="form-textarea" rows="2" id="formRemakeNotes" disabled style="background: white; color: #c53030; border-color: #feb2b2;"></textarea>
+                    </div>
+                </div>
+
+                <!-- FULL-WIDTH TOOTH CHART -->
+                <div class="tooth-chart-layout">
+                    <div class="tooth-chart-container">
+                        <div
+                            style="font-weight: 700; font-size: 1rem; color: var(--primary); margin-bottom: 12px; text-align: center;">
+                            <i class="fa-solid fa-tooth"></i> Dental Chart — Click a Tooth to Select
+                        </div>
+                        <div id="dental-chart-svg"></div>
+                    </div>
+
+                    <!-- SELECTION SUMMARY -->
+                    <div class="selection-summary-container">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+                            <span style="font-weight:700; font-size:0.95rem;">Selected Teeth</span>
+                            <span class="count-badge" id="tooth-count">0</span>
+                        </div>
+                        <div class="chips-container" id="selected-teeth-chips">
+                            <div class="empty-selection">No teeth selected</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="submitCaseBtn" onclick="submitCaseRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REMAKE MODAL -->
+    <div class="modal-overlay compact" id="remakeModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Submit Remake Request</h2>
+                <button class="close-btn" onclick="closeRemakeModal()">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Case</label>
+                        <input type="text" class="form-input" id="remakeCaseName" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Remake Request At</label>
+                        <input type="datetime-local" class="form-input" id="remakeRequestAt">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Remake Delivery Date *</label>
+                        <input type="datetime-local" class="form-input" id="remakeDeliveryDate">
+                    </div>
+                </div>
+
+                <div class="modal-form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Reason Category *</label>
+                        <select class="form-select" id="remakeCategory" onchange="populateRemakeReasons()">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason *</label>
+                        <select class="form-select" id="remakeReason">
+                            <option value="">-- Select Reason --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Shade Modification -->
+                <div class="modal-form-grid-2" style="align-items: flex-end;">
+                    <div class="form-group">
+                        <label class="form-label">Shade Modification?</label>
+                        <select class="form-select" id="remakeShadeModification" onchange="toggleNewShade()">
+                            <option value="">-- Select --</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="newShadeGroup" style="display: none;">
+                        <label class="form-label">New Shade</label>
+                        <select class="form-select" id="remakeNewShade">
+                            <option value="">-- Select Shade --</option>
+                            <option value="121840000">A1</option>
+                            <option value="121840001">A2</option>
+                            <option value="121840002">A3</option>
+                            <option value="121840003">A3.5</option>
+                            <option value="121840004">A4</option>
+                            <option value="121840005">B1</option>
+                            <option value="121840006">B2</option>
+                            <option value="121840007">B3</option>
+                            <option value="121840008">B4</option>
+                            <option value="121840009">C1</option>
+                            <option value="121840010">C2</option>
+                            <option value="121840011">C3</option>
+                            <option value="121840012">C4</option>
+                            <option value="121840013">D2</option>
+                            <option value="121840014">D3</option>
+                            <option value="121840015">D4</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" rows="4" id="remakeNotes"
+                        placeholder="Optional notes..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeRemakeModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="submitRemakeRequest()">Submit Remake</button>
+            </div>
+        </div>
+    </div>
+    <!-- Custom Alert/Confirm Modal -->
+    <div class="modal-overlay compact" id="customAlertModal" style="z-index: 9999;">
+        <div class="modal-container" style="width: 450px; max-width: 90vw; height: auto; border-radius: var(--radius-md);">
+            <div class="modal-header" style="padding: 16px 20px;">
+                <h3 id="customAlertTitle" style="font-size: 1.1rem; font-weight: 700;">Notification</h3>
+                <button class="close-btn" onclick="closeCustomAlert(false)">×</button>
+            </div>
+            <div class="modal-body" style="padding: 20px; font-size: 0.95rem; line-height: 1.5; color: var(--text-dark);" id="customAlertMessage">
+                Message goes here...
+            </div>
+            <div class="modal-footer" style="padding: 12px 20px; display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc;">
+                <button class="btn btn-ghost" id="customAlertCancelBtn" onclick="closeCustomAlert(false)" style="padding: 8px 16px; font-size: 0.85rem; display: none;">Cancel</button>
+                <button class="btn btn-primary" id="customAlertConfirmBtn" onclick="closeCustomAlert(true)" style="padding: 8px 16px; font-size: 0.85rem; background: var(--primary);">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN LOGIC (DATAVERSE & UI) -->
+    <script>
+        // Dataverse API Detection
+        const _xrm = (typeof Xrm !== "undefined") ? Xrm : (typeof parent !== "undefined" && typeof parent.Xrm !== "undefined" ? parent.Xrm : null);
+
+        // State
+        let selectedTeeth = new Set();
+        let currentCases = [];
+        let displayCases = [];
+        let allPatients = []; // Cache for initial load
+        let searchTimeout = null; // For debouncing
+        let gridSearchTimeout = null;
+        let currentPage = 0;
+        const PAGE_SIZE = 10;
+        let customAlertPromiseResolve = null;
+
+        function showAlert(message, title = "Notification") {
+            return new Promise((resolve) => {
+                document.getElementById('customAlertTitle').innerText = title;
+                document.getElementById('customAlertMessage').innerText = message;
+                document.getElementById('customAlertCancelBtn').style.display = 'none';
+                document.getElementById('customAlertConfirmBtn').innerText = 'OK';
+                document.getElementById('customAlertConfirmBtn').className = 'btn btn-primary';
+                document.getElementById('customAlertModal').classList.add('active');
+                // Do NOT touch body.modal-open — a parent modal may already own it
+                customAlertPromiseResolve = resolve;
+            });
+        }
+
+        function showConfirm(message, title = "Confirm Action") {
+            return new Promise((resolve) => {
+                document.getElementById('customAlertTitle').innerText = title;
+                document.getElementById('customAlertMessage').innerText = message;
+                document.getElementById('customAlertCancelBtn').style.display = 'block';
+                document.getElementById('customAlertConfirmBtn').innerText = 'Confirm';
+                document.getElementById('customAlertConfirmBtn').className = 'btn btn-danger';
+                document.getElementById('customAlertModal').classList.add('active');
+                // Do NOT touch body.modal-open — a parent modal may already own it
+                customAlertPromiseResolve = resolve;
+            });
+        }
+
+        function closeCustomAlert(result) {
+            document.getElementById('customAlertModal').classList.remove('active');
+            // Only remove modal-open if no other modals are still showing
+            const anyOtherModalOpen = document.querySelector('.modal-overlay.active:not(#customAlertModal)');
+            if (!anyOtherModalOpen) {
+                document.body.classList.remove('modal-open');
+            }
+            if (customAlertPromiseResolve) {
+                customAlertPromiseResolve(result);
+                customAlertPromiseResolve = null;
+            }
+        }
+
+        function changePage(pageIndex) {
+            currentPage = pageIndex;
+            renderCaseGrid(displayCases);
+        }
+        let activeRemakeCaseId = null;
+        let activeRemakeCaseName = '';
+        let editingCaseId = null;
+        const REMAKE_FLAG_YES = 121840000;
+        const REMAKE_FLAG_NO = 121840001;
+        let remakeReasonLookupMode = false;
+        let remakeReasonRecords = [];
+        const remakeReasonMap = {
+            "Doctor Related Causes": [
+                { id: 121840000, label: "Distorted impression" },
+                { id: 121840001, label: "Incomplete margin capture" },
+                { id: 121840002, label: "Tray not fully seated" },
+                { id: 121840003, label: "Incorrect occlusion record" },
+                { id: 121840004, label: "Poor bite registration handling" },
+                { id: 121840005, label: "Inadequate tooth reduction" },
+                { id: 121840006, label: "Undercuts not removed" },
+                { id: 121840007, label: "Wrong shade selected" },
+                { id: 121840008, label: "Missing esthetic details" },
+                { id: 121840009, label: "Incomplete lab request form" },
+                { id: 121840010, label: "Missing clinical notes/photos" }
+            ],
+            "Technician Related Causes": [
+                { id: 121840011, label: "Poor margin definition / die trim" },
+                { id: 121840012, label: "Inaccurate contact points / occlusion" },
+                { id: 121840013, label: "Contamination of ceramics/alloys" },
+                { id: 121840014, label: "Defective casting" },
+                { id: 121840015, label: "Shade mismatch (lab-induced)" },
+                { id: 121840016, label: "Porcelain fracture during build-up" }
+            ]
+        };
+        const REMAKE_REASON_ENTITY_LOGICAL_NAME = "dl_remakereason";
+        const REMAKE_REASON_ENTITY_SET_NAME = "dl_remakereasons";
+
+        // Utility: Toggle Row
+        function toggleExpand(id, row, caseId, serviceId, tbodyId, index) {
+            row.classList.toggle('expanded');
+            if (row.classList.contains('expanded')) {
+                loadSteps(caseId, serviceId, tbodyId, index);
+            }
+        }
+
+        // Utility: Modals
+        function openModal() {
+            editingCaseId = null;
+            document.querySelector('#createModal .modal-header h2').innerText = 'Create Laboratory Request';
+            document.getElementById('submitCaseBtn').innerText = 'Submit Request';
+            document.getElementById('createModal').classList.add('active');
+            document.body.classList.add('modal-open');
+
+            // Reset searchable patient fields
+            document.getElementById('ptSearchInput').value = '';
+            document.getElementById('reqPatientId').value = '';
+            document.getElementById('reqPatientSource').value = 'ksa';
+
+            // Auto-capture Request Date (Local time)
+            const now = new Date();
+            const localISO = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('reqDateTime').value = localISO;
+
+            // Auto-capture Doctor (Current User)
+            if (_xrm && _xrm.Utility) {
+                const userId = _xrm.Utility.getGlobalContext().userSettings.userId.replace('{', '').replace('}', '').toLowerCase();
+                const userName = _xrm.Utility.getGlobalContext().userSettings.userName;
+                const docSelect = document.getElementById('reqDoctor');
+
+                // Ensure the user exists in the dropdown, if not add them
+                let found = Array.from(docSelect.options).some(opt => opt.value.toLowerCase() === userId);
+                if (!found && userId) {
+                    docSelect.insertAdjacentHTML('beforeend', `<option value="${userId}">${userName} (Current)</option>`);
+                }
+                docSelect.value = userId;
+            }
+
+            document.getElementById('reqSpecialty').value = '';
+            document.getElementById('reqService').innerHTML = '<option value="">-- Select --</option>';
+            document.getElementById('reqPriority').value = '1';
+            
+            // Lock Status field to "New" on creation
+            const statusField = document.getElementById('reqStatus');
+            statusField.value = '121840000';
+            statusField.disabled = true;
+            
+            document.getElementById('reqShade').value = '121840000';
+            
+            // Reset delivery date input styling & value
+            const delField = document.getElementById('reqDelivery');
+            delField.value = '';
+            delField.style.borderColor = '';
+            delField.style.boxShadow = '';
+
+            document.getElementById('reqDetails').value = '';
+            
+            // Hide remake section in modal
+            document.getElementById('formRemakeDetailsSection').style.display = 'none';
+            document.getElementById('formRemakeReason').value = '';
+            document.getElementById('formRemakeNotes').value = '';
+
+            selectedTeeth.clear();
+            renderToothChart();
+            updateSelectedSummary();
+        }
+        function closeModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.body.classList.remove('modal-open');
+            editingCaseId = null;
+        }
+
+        function getSelectedTeethFromRecord(record) {
+            const formattedTeeth = record['dl_tooth21@OData.Community.Display.V1.FormattedValue'] || '';
+            return formattedTeeth
+                .split(/[;,]/)
+                .map(t => t.trim())
+                .filter(Boolean);
+        }
+
+        function getRemakeDetailFromNotes(notes, label) {
+            if (!notes) return '';
+            const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = notes.match(new RegExp(`^${escapedLabel}:\\s*(.+)$`, 'mi'));
+            return match ? match[1].trim() : '';
+        }
+
+        function getRemakeReasonCategoryByLabel(label) {
+            const normalizedLabel = (label || '').trim().toLowerCase();
+            for (const [category, reasons] of Object.entries(remakeReasonMap)) {
+                const match = reasons.some(reason => (reason.label || '').trim().toLowerCase() === normalizedLabel);
+                if (match) return category;
+            }
+            return 'Available Reasons';
+        }
+
+        function getFirstRecordValue(record, candidateKeys) {
+            for (const key of candidateKeys) {
+                if (record[key] !== undefined && record[key] !== null && record[key] !== '') {
+                    return record[key];
+                }
+                const formattedKey = `${key}@OData.Community.Display.V1.FormattedValue`;
+                if (record[formattedKey] !== undefined && record[formattedKey] !== null && record[formattedKey] !== '') {
+                    return record[formattedKey];
+                }
+            }
+            return '';
+        }
+
+        function normalizeRemakeReasonRecord(record) {
+            if (!record) return null;
+
+            const idKey = Object.keys(record).find(key => key.toLowerCase().endsWith('id'));
+            const label = getFirstRecordValue(record, [
+                'dl_reason',
+                'dl_name',
+                'reason',
+                'name'
+            ]) || Object.entries(record).find(([key, value]) => typeof value === 'string' && !key.includes('@') && key !== idKey)?.[1];
+
+            const category = getFirstRecordValue(record, [
+                'dl_reasoncategory',
+                'dl_reason_category',
+                'reasoncategory',
+                'reason_category'
+            ]) || getRemakeReasonCategoryByLabel(label);
+
+            if (!idKey || !record[idKey] || !label) return null;
+
+            return {
+                id: record[idKey],
+                label: label.trim(),
+                category: String(category).trim()
+            };
+        }
+
+        async function openCaseWebResourceForm(caseId) {
+            const record = currentCases.find(c => c.dl_caserequestid === caseId);
+            if (!record) return;
+
+            editingCaseId = caseId;
+            document.querySelector('#createModal .modal-header h2').innerText = `Edit Laboratory Request`;
+            document.getElementById('submitCaseBtn').innerText = 'Save Changes';
+
+            await Promise.all([loadPatients(), loadDoctors(), loadSubspecialities()]);
+            document.getElementById('createModal').classList.add('active');
+            document.body.classList.add('modal-open');
+
+            // Populate Patient Search UI
+            if (record._dl_patientksa_value) {
+                document.getElementById('reqPatientId').value = record._dl_patientksa_value;
+                document.getElementById('reqPatientSource').value = 'ksa';
+                const actualName = (record.dl_PatientKSA && record.dl_PatientKSA.opd_patientname) ? record.dl_PatientKSA.opd_patientname : record['_dl_patientksa_value@OData.Community.Display.V1.FormattedValue'];
+                document.getElementById('ptSearchInput').value = actualName || '';
+            }
+            document.getElementById('reqDoctor').value = record._dl_doctor_value || '';
+            document.getElementById('reqSpecialty').value = record._dl_subspeciality_value || '';
+            await loadServices(record._dl_subspeciality_value || '');
+            document.getElementById('reqService').value = record._dl_services_value || '';
+            document.getElementById('reqPriority').value = String(record.dl_priority || '1');
+            
+            // Populate and lock status dropdown
+            const statusSelect = document.getElementById('reqStatus');
+            statusSelect.disabled = false; // Temporarily enable to allow value assignment
+            // Ensure the current status option exists in the dropdown
+            const currentStatusVal = String(record.dl_status ?? '');
+            const currentStatusLabel = record['dl_status@OData.Community.Display.V1.FormattedValue'] || currentStatusVal;
+            if (currentStatusVal) {
+                let optExists = Array.from(statusSelect.options).some(o => o.value === currentStatusVal);
+                if (!optExists) {
+                    const opt = document.createElement('option');
+                    opt.value = currentStatusVal;
+                    opt.text = currentStatusLabel;
+                    statusSelect.appendChild(opt);
+                }
+                statusSelect.value = currentStatusVal;
+            }
+            statusSelect.disabled = true; // Lock after setting value
+            
+            if (record.dl_shade !== null && record.dl_shade !== undefined) {
+                document.getElementById('reqShade').value = String(record.dl_shade);
+            }
+            document.getElementById('reqDateTime').value = toDateTimeLocalValue(record.dl_requestdatetime);
+            
+            // Set delivery date value and reset border style
+            const delField = document.getElementById('reqDelivery');
+            delField.value = toDateTimeLocalValue(record.dl_deliverydate);
+            delField.style.borderColor = '';
+            delField.style.boxShadow = '';
+
+            document.getElementById('reqDetails').value = record.dl_clinicaldescription || '';
+
+            // Handle Remake details panel inside the form
+            const isRemake = record.dl_remakeflag === REMAKE_FLAG_YES || record.dl_status === 121840004;
+            const remakeSec = document.getElementById('formRemakeDetailsSection');
+            if (isRemake) {
+                remakeSec.style.display = 'grid';
+                const reasonText = record.dl_remakereasontext ||
+                    (record.dl_RemakeReason && record.dl_RemakeReason.dl_name) ||
+                    record['_dl_remakereason_value@OData.Community.Display.V1.FormattedValue'] ||
+                    record.dl_remakereason ||
+                    getRemakeDetailFromNotes(record.dl_remakenotes, 'Reason') ||
+                    '-';
+                document.getElementById('formRemakeReason').value = reasonText;
+                document.getElementById('formRemakeNotes').value = record.dl_remakenotes || '';
+            } else {
+                remakeSec.style.display = 'none';
+                document.getElementById('formRemakeReason').value = '';
+                document.getElementById('formRemakeNotes').value = '';
+            }
+
+            selectedTeeth.clear();
+            getSelectedTeethFromRecord(record).forEach(t => selectedTeeth.add(t));
+            renderToothChart();
+            updateSelectedSummary();
+        }
+
+        function toDateTimeLocalValue(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            const pad = v => String(v).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function getCurrentDateTimeLocal() {
+            const now = new Date();
+            const pad = v => String(v).padStart(2, '0');
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        }
+
+        function openRemakeModal(caseId, caseName) {
+            activeRemakeCaseId = caseId;
+            activeRemakeCaseName = caseName || '';
+            document.getElementById('remakeCaseName').value = caseName || '';
+            document.getElementById('remakeRequestAt').value = getCurrentDateTimeLocal();
+            document.getElementById('remakeDeliveryDate').value = '';
+            document.getElementById('remakeNotes').value = '';
+            // Reset shade modification fields
+            document.getElementById('remakeShadeModification').value = '';
+            document.getElementById('remakeNewShade').value = '';
+            document.getElementById('newShadeGroup').style.display = 'none';
+            const categorySelect = document.getElementById('remakeCategory');
+            const sourceMap = getRemakeReasonSourceMap();
+            categorySelect.innerHTML = '<option value="">-- Select Category --</option>' +
+                Object.keys(sourceMap).map(category => `<option value="${category}">${category}</option>`).join('');
+            document.getElementById('remakeReason').innerHTML = '<option value="">-- Select Reason --</option>';
+            document.getElementById('remakeModal').classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        function toggleNewShade() {
+            const val = document.getElementById('remakeShadeModification').value;
+            const newShadeGroup = document.getElementById('newShadeGroup');
+            if (val === 'true') {
+                newShadeGroup.style.display = 'flex';
+                newShadeGroup.style.flexDirection = 'column';
+                newShadeGroup.style.gap = '8px';
+            } else {
+                newShadeGroup.style.display = 'none';
+                document.getElementById('remakeNewShade').value = '';
+            }
+        }
+
+        function closeRemakeModal() {
+            activeRemakeCaseId = null;
+            activeRemakeCaseName = '';
+            document.getElementById('remakeModal').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        function populateRemakeReasons() {
+            const category = document.getElementById('remakeCategory').value;
+            const reasonSelect = document.getElementById('remakeReason');
+            const sourceMap = getRemakeReasonSourceMap();
+            const reasons = sourceMap[category] || [];
+            reasonSelect.innerHTML = '<option value="">-- Select Reason --</option>' +
+                reasons.map(reason => {
+                    if (typeof reason === 'string') {
+                        return `<option value="${reason}">${reason}</option>`;
+                    }
+                    return `<option value="${reason.id}">${reason.label}</option>`;
+                }).join('');
+        }
+
+        function getRemakeReasonSourceMap() {
+            if (!remakeReasonLookupMode) return remakeReasonMap;
+
+            return remakeReasonRecords.reduce((acc, item) => {
+                const category = item.category || 'Uncategorized';
+                if (!acc[category]) acc[category] = [];
+                acc[category].push({ id: item.id, label: item.label });
+                return acc;
+            }, {});
+        }
+
+        // SVG REALISTIC DENTAL JAW RENDERER
+        function renderToothChart() {
+            const el = document.getElementById('dental-chart-svg');
+            if (!el) return;
+            const W = 860, H = 500;
+            const U = { cx: 430, cy: 90, a: 355, b: 145 };
+            const L = { cx: 430, cy: 410, a: 355, b: 145 };
+            const upper = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+            const lower = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+            function sz(i) { if (i < 3 || i > 12) return { w: 34, h: 30 }; if ((i >= 3 && i <= 4) || (i >= 11 && i <= 12)) return { w: 26, h: 27 }; if (i === 5 || i === 10) return { w: 21, h: 30 }; return { w: 17, h: 27 }; }
+            function arch(teeth, p, isU) {
+                let h = '';
+                const go = 24, ga = p.a + go, gb = p.b + go;
+                const sw = isU ? 1 : 0;
+                h += `<path d="M ${p.cx - ga} ${p.cy} A ${ga} ${gb} 0 0 ${sw} ${p.cx + ga} ${p.cy} L ${p.cx + p.a} ${p.cy} A ${p.a} ${p.b} 0 0 ${sw ? 0 : 1} ${p.cx - p.a} ${p.cy} Z" fill="#fecdd3" opacity="0.55"/>`;
+                h += `<path d="M ${p.cx - ga} ${p.cy} A ${ga} ${gb} 0 0 ${sw} ${p.cx + ga} ${p.cy}" fill="none" stroke="#f87171" stroke-width="3" opacity="0.6"/>`;
+                teeth.forEach((num, i) => {
+                    const t = i / 15, angle = Math.PI * t;
+                    const x = p.cx - p.a * Math.cos(angle);
+                    const y = isU ? p.cy + p.b * Math.sin(angle) : p.cy - p.b * Math.sin(angle);
+                    const rot = isU ? (t - 0.5) * 88 : -(t - 0.5) * 88;
+                    const s = sz(i);
+                    const sel = selectedTeeth.has(num.toString());
+                    const fill = sel ? '#A08561' : 'white';
+                    const stk = sel ? '#2B170C' : '#94a3b8';
+                    const tc = sel ? 'white' : '#334155';
+                    h += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})" style="cursor:pointer" onclick="toggleTooth('${num}')">`;
+                    h += `<rect x="${-s.w / 2}" y="${-s.h / 2}" width="${s.w}" height="${s.h}" rx="5" fill="${fill}" stroke="${stk}" stroke-width="${sel ? 2 : 1.5}" filter="url(#ts)"/>`;
+                    if (!sel) h += `<rect x="${-s.w / 2 + 2}" y="${-s.h / 2 + 2}" width="${s.w - 4}" height="${Math.round(s.h / 3)}" rx="3" fill="rgba(255,255,255,0.7)" stroke="none"/>`;
+                    h += `<text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="${tc}" style="pointer-events:none;user-select:none;font-family:sans-serif">${num}</text>`;
+                    h += `</g>`;
+                });
+                return h;
+            }
+            el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="ts" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.12)"/></filter></defs>
+<line x1="${W / 2}" y1="10" x2="${W / 2}" y2="${H - 10}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,4"/>
+<line x1="20" y1="${H / 2}" x2="${W - 20}" y2="${H / 2}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="30" y="16" font-size="11" fill="#94a3b8" font-weight="700" font-family="sans-serif">R ← UPPER →</text>
+<text x="${W - 30}" y="16" font-size="11" fill="#94a3b8" font-weight="700" font-family="sans-serif" text-anchor="end">← L</text>
+<text x="30" y="${H - 6}" font-size="11" fill="#94a3b8" font-weight="700" font-family="sans-serif">R ← LOWER →</text>
+<text x="${W - 30}" y="${H - 6}" font-size="11" fill="#94a3b8" font-weight="700" font-family="sans-serif" text-anchor="end">← L</text>
+${arch(upper, U, true)}
+${arch(lower, L, false)}
+</svg>`;
+        }
+
+        // Make tooth selected
+        function toggleTooth(id) {
+            if (selectedTeeth.has(id)) {
+                selectedTeeth.delete(id);
+            } else {
+                selectedTeeth.add(id);
+            }
+            renderToothChart();
+            updateSelectedSummary();
+        }
+
+        function updateSelectedSummary() {
+            const chipsContainer = document.getElementById('selected-teeth-chips');
+            const countBadge = document.getElementById('tooth-count');
+            const teethArray = Array.from(selectedTeeth).sort((a, b) => parseInt(a) - parseInt(b));
+            countBadge.innerText = teethArray.length;
+            if (teethArray.length === 0) {
+                chipsContainer.innerHTML = '<div class="empty-selection">No teeth selected</div>';
+            } else {
+                chipsContainer.innerHTML = teethArray.map(t => `<span class="tooth-chip">${t}</span>`).join('');
+            }
+        }
+
+        // Initialize UI
+        renderToothChart();
+
+
+        // -------------------------------------------------------------
+        // DATAVERSE Xrm.WebApi INTEGRATION (Mocked for Demo, Ready for Prod)
+        // -------------------------------------------------------------
+
+        async function fetchCases(searchQuery = "") {
+            currentPage = 0; // Reset pagination page index on data load
+            const tbody = document.getElementById('case-grid-body');
+
+            if (!searchQuery) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:40px;">Loading records...</td></tr>';
+
+            if (!_xrm || !_xrm.WebApi) {
+                console.warn("Xrm.WebApi not found.");
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    <div style="color:red; font-weight:bold;">Dataverse Connection Missing</div>
+                    <div>Please ensure this page is running inside a Model-Driven App or Portal.</div>
+                </td></tr>`;
+                return;
+            }
+
+            try {
+                // Always fetch all records — filtering is done client-side
+                const limit = 500;
+
+                const queryPrimary = "?$select=dl_caserequestid,dl_name,createdon,dl_requestdatetime,dl_deliverydate,dl_status,dl_priority,dl_shade,dl_clinicaldescription,dl_tooth21,dl_remakeflag,dl_requestdatetime,dl_remakenotes,dl_remakereasontext,_dl_remakereason_value,_dl_services_value,_dl_doctor_value,_dl_patientksa_value,_dl_subspeciality_value" +
+                    "&$expand=dl_Doctor($select=fullname),dl_Services($select=dl_name,dl_dlservicesid),dl_RemakeReason($select=dl_name),dl_PatientKSA($select=opd_patientname,cr18c_patientbu,opd_patientcode,opd_phonenumber)" +
+                    `&$top=${limit}&$orderby=createdon desc`;
+
+                const queryFallback = "?$select=dl_caserequestid,dl_name,createdon,dl_requestdatetime,dl_deliverydate,dl_status,dl_priority,dl_shade,dl_clinicaldescription,dl_tooth21,dl_remakeflag,dl_requestdatetime,dl_remakenotes,dl_remakereasontext,_dl_services_value,_dl_doctor_value,_dl_patientksa_value,_dl_subspeciality_value" +
+                    "&$expand=dl_Doctor($select=fullname),dl_Services($select=dl_name,dl_dlservicesid),dl_PatientKSA($select=opd_patientname,cr18c_patientbu,opd_patientcode,opd_phonenumber)" +
+                    `&$top=${limit}&$orderby=createdon desc`;
+
+                let result;
+                try {
+                    result = await _xrm.WebApi.online.retrieveMultipleRecords("dl_caserequest", queryPrimary);
+                } catch (primaryError) {
+                    console.warn("Primary remake query failed, retrying without remake reason field.", primaryError);
+                    result = await _xrm.WebApi.online.retrieveMultipleRecords("dl_caserequest", queryFallback);
+                }
+
+                currentCases = result.entities;
+                tbody.innerHTML = '';
+                renderCaseGrid(currentCases);
+
+            } catch (e) {
+                console.error("Xrm.WebApi fetch failed", e);
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:red; padding:30px;">
+                    <div style="font-weight:bold;">Dataverse Fetch Error</div>
+                    <div style="font-size:0.85rem; margin-top:5px;">${e.message}</div>
+                </td></tr>`;
+            }
+        }
+
+        function handleGridSearch(val) {
+            if (gridSearchTimeout) clearTimeout(gridSearchTimeout);
+            gridSearchTimeout = setTimeout(() => {
+                filterCasesClientSide(val);
+            }, 250);
+        }
+
+        function filterCasesClientSide(query) {
+            currentPage = 0; // Reset pagination page index on filter change
+            if (!query || query.trim() === '') {
+                renderCaseGrid(currentCases);
+                return;
+            }
+            const q = query.trim().toLowerCase();
+            const filtered = currentCases.filter(c => {
+                // Case ID / name
+                const caseName = (c.dl_name || '').toLowerCase();
+
+                // Patient name — EGY
+                // Patient name — KSA
+                const ptNameKsa = (
+                    c.dl_PatientKSA?.opd_patientname ||
+                    c['_dl_patientksa_value@OData.Community.Display.V1.FormattedValue'] || ''
+                ).toLowerCase();
+
+                // Patient code — EGY
+                // Patient code — KSA
+                const ptCodeKsa = (c.dl_PatientKSA?.cr18c_patientbu || c.dl_PatientKSA?.opd_patientcode || '').toLowerCase();
+                const ptPhoneKsa = (c.dl_PatientKSA?.opd_phonenumber || '').toLowerCase();
+
+                return caseName.includes(q) ||
+                    ptNameKsa.includes(q) ||
+                    ptCodeKsa.includes(q) ||
+                    ptPhoneKsa.includes(q);
+            });
+            renderCaseGrid(filtered);
+        }
+
+
+        // ============================================
+        // DYNAMIC LOOKUP LOADING
+        // ============================================
+
+        async function loadPatients() {
+            if (!_xrm || !_xrm.WebApi) return;
+            try {
+                const ksaRes = await _xrm.WebApi.online.retrieveMultipleRecords("opd_ksapatients", "?$select=opd_ksapatientsid,opd_patientname,cr18c_patientbu,opd_patientcode,opd_phonenumber&$top=300");
+
+                allPatients = ksaRes.entities.map(p => ({
+                    id: p.opd_ksapatientsid,
+                    name: p.opd_patientname,
+                    code: p.cr18c_patientbu || p.opd_patientcode,
+                    phone: p.opd_phonenumber,
+                    source: 'ksa'
+                }));
+                console.log(`Loaded ${allPatients.length} KSA patients`);
+            } catch (e) {
+                console.error("Error loading KSA patients", e);
+            }
+        }
+
+        async function filterPatients(query) {
+            const resultsDiv = document.getElementById('ptSearchResults');
+            if (!query || query.length < 2) {
+                resultsDiv.classList.remove('active');
+                return;
+            }
+
+            // Debounce to prevent API spam
+            if (searchTimeout) clearTimeout(searchTimeout);
+
+            searchTimeout = setTimeout(async () => {
+                resultsDiv.innerHTML = '<div style="padding:10px; font-size:0.85rem; color:var(--primary);">Searching KSA patients...</div>';
+                resultsDiv.classList.add('active');
+
+                try {
+                    const escapedQuery = query.replace(/'/g, "''");
+                    const filter = `(contains(opd_patientname,'${escapedQuery}') or contains(cr18c_patientbu,'${escapedQuery}') or contains(opd_patientcode,'${escapedQuery}') or contains(opd_phonenumber,'${escapedQuery}'))`;
+                    const ksaRes = await _xrm.WebApi.online.retrieveMultipleRecords("opd_ksapatients", `?$select=opd_ksapatientsid,opd_patientname,cr18c_patientbu,opd_patientcode,opd_phonenumber&$filter=${filter}&$top=100`);
+                    const results = ksaRes.entities.map(p => ({ id: p.opd_ksapatientsid, name: p.opd_patientname, code: p.cr18c_patientbu || p.opd_patientcode, phone: p.opd_phonenumber, source: 'ksa' }));
+
+                    if (results.length > 0) {
+                        resultsDiv.innerHTML = results.map(p => `
+                            <div class="search-item" onclick="selectPatient('${p.id}', '${(p.name || '').replace(/'/g, "\\'")}', '${p.source}')">
+                                <span class="pt-region">${p.source}</span>
+                                <span class="pt-name">${p.name || 'Unknown'}</span>
+                                <span class="pt-meta">Code: ${p.code || 'N/A'} | Phone: ${p.phone || 'N/A'}</span>
+                            </div>
+                        `).join('');
+                    } else {
+                        resultsDiv.innerHTML = '<div style="padding:10px; font-size:0.85rem; color:gray;">No KSA patients found</div>';
+                    }
+                    resultsDiv.classList.add('active');
+                } catch (e) {
+                    console.error("Search failed", e);
+                    resultsDiv.innerHTML = '<div style="padding:10px; font-size:0.85rem; color:red;">Search failed. Please try again.</div>';
+                }
+            }, 400); // 400ms debounce
+        }
+
+        function selectPatient(id, name, source) {
+            document.getElementById('reqPatientId').value = id;
+            document.getElementById('reqPatientSource').value = source;
+            document.getElementById('ptSearchInput').value = name;
+            document.getElementById('ptSearchResults').classList.remove('active');
+        }
+
+        function showResults() {
+            const val = document.getElementById('ptSearchInput').value;
+            if (val) filterPatients(val);
+        }
+
+        // Close search results when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                const res = document.getElementById('ptSearchResults');
+                if (res) res.classList.remove('active');
+            }
+        });
+
+        async function loadDoctors() {
+            const select = document.getElementById('reqDoctor');
+            if (!_xrm || !_xrm.WebApi) {
+                select.innerHTML = '<option value="">Error: Connect to Dataverse</option>';
+                return;
+            }
+
+            // Preserve the value if the modal already auto-captured it
+            const currentSelected = select.value;
+
+            select.innerHTML = '<option value="">Loading Doctors...</option>';
+            try {
+                const result = await _xrm.WebApi.online.retrieveMultipleRecords("systemuser", "?$select=systemuserid,fullname&$filter=isdisabled eq false&$top=100");
+                select.innerHTML = '<option value="">-- Select Doctor --</option>';
+                result.entities.forEach(item => {
+                    select.insertAdjacentHTML('beforeend', `<option value="${item.systemuserid}">${item.fullname}</option>`);
+                });
+
+                // Restore the auto-captured user if it was overwritten
+                if (currentSelected) {
+                    let found = Array.from(select.options).some(opt => opt.value.toLowerCase() === currentSelected.toLowerCase());
+                    if (!found && _xrm && _xrm.Utility) {
+                        const userName = _xrm.Utility.getGlobalContext().userSettings.userName;
+                        select.insertAdjacentHTML('beforeend', `<option value="${currentSelected}">${userName}</option>`);
+                    }
+                    select.value = currentSelected;
+                }
+
+                // Keep the dropdown locked as requested
+                select.disabled = true;
+            } catch (e) {
+                console.error("Error loading doctors", e);
+                select.innerHTML = `<option value="">Error: ${e.message.substring(0, 30)}</option>`;
+            }
+        }
+
+        async function loadSubspecialities() {
+            const select = document.getElementById('reqSpecialty');
+            if (!_xrm || !_xrm.WebApi) {
+                if (select) select.innerHTML = '<option value="">Error: Connect to Dataverse</option>';
+                return;
+            }
+            try {
+                const result = await _xrm.WebApi.online.retrieveMultipleRecords("dl_subspeciality", "?$select=dl_subspecialityid,dl_name");
+                select.innerHTML = '<option value="">-- Select Subspeciality --</option>';
+                result.entities.forEach(item => {
+                    select.insertAdjacentHTML('beforeend', `<option value="${item.dl_subspecialityid}">${item.dl_name}</option>`);
+                });
+            } catch (e) {
+                console.error("Error loading subspecialities", e);
+                if (select) select.innerHTML = '<option value="">Error loading data</option>';
+            }
+        }
+
+        async function loadServices(subspecialityId) {
+            const select = document.getElementById('reqService');
+            if (!subspecialityId) {
+                select.innerHTML = '<option value="">-- Select Service --</option>';
+                return;
+            }
+            select.innerHTML = '<option value="">Loading Services...</option>';
+            if (!_xrm || !_xrm.WebApi) {
+                select.innerHTML = '<option value="">Error: Connect to Dataverse</option>';
+                return;
+            }
+            try {
+                if (!_xrm || !_xrm.WebApi) throw new Error("No Connection");
+
+                // Using OData filter for lookup. Note: _value field name pattern.
+                const result = await _xrm.WebApi.online.retrieveMultipleRecords("dl_dlservices", `?$select=dl_dlservicesid,dl_name&$filter=_dl_subspeciality_value eq ${subspecialityId}`);
+                select.innerHTML = '<option value="">-- Select Service --</option>';
+                if (result.entities.length === 0) {
+                    select.innerHTML = '<option value="">No services for this specialty</option>';
+                }
+                result.entities.forEach(item => {
+                    select.insertAdjacentHTML('beforeend', `<option value="${item.dl_dlservicesid}">${item.dl_name}</option>`);
+                });
+            } catch (e) {
+                console.error("Error loading services", e);
+                select.innerHTML = `<option value="">Error: ${e.message.substring(0, 30)}</option>`;
+            }
+        }
+
+        // Add event listener to specialty dropdown
+        document.getElementById('reqSpecialty').addEventListener('change', function (e) {
+            loadServices(e.target.value);
+        });
+
+        // ============================================
+
+        async function loadRemakeReasons() {
+            remakeReasonLookupMode = false;
+            remakeReasonRecords = [];
+
+            if (!_xrm || !_xrm.WebApi) {
+                return;
+            }
+
+            try {
+                const result = await _xrm.WebApi.online.retrieveMultipleRecords(
+                    REMAKE_REASON_ENTITY_LOGICAL_NAME,
+                    "?$select=dl_remakereasonid,dl_name,dl_reason,dl_reasoncategory&$top=250"
+                );
+                const normalizedRecords = result.entities
+                    .map(normalizeRemakeReasonRecord)
+                    .filter(Boolean);
+
+                if (normalizedRecords.length > 0) {
+                    remakeReasonLookupMode = true;
+                    remakeReasonRecords = normalizedRecords;
+                }
+            } catch (e) {
+                console.warn("Could not load remake reason lookup records, using static fallback.", e);
+            }
+        }
+
+        function isRemakeCase(record) {
+            return record && record.dl_remakeflag === REMAKE_FLAG_YES;
+        }
+
+        function renderCaseGrid(cases) {
+            displayCases = cases;
+            const tbody = document.getElementById('case-grid-body');
+            const sortedCases = [...cases].sort((a, b) => {
+                const aTime = a && a.createdon ? new Date(a.createdon).getTime() : 0;
+                const bTime = b && b.createdon ? new Date(b.createdon).getTime() : 0;
+                return bTime - aTime;
+            });
+            tbody.innerHTML = '';
+            
+            // Stats updated for new choice values
+            document.getElementById('kpi-new').innerText = sortedCases.filter(c => c.dl_status === 121840000).length; // New
+            document.getElementById('kpi-remake').innerText = sortedCases.filter(c => c.dl_status === 121840004).length; // Remake
+            document.getElementById('kpi-failremake').innerText = sortedCases.filter(c => c.dl_status === 121840006).length; // Fail Remake
+            document.getElementById('kpi-rejected').innerText = sortedCases.filter(c => c.dl_status === 121840005).length; // Rejected
+            document.getElementById('kpi-done').innerText = sortedCases.filter(c => c.dl_status === 121840007).length; // Done
+
+            const totalItems = sortedCases.length;
+            const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+            if (currentPage >= totalPages) {
+                currentPage = Math.max(0, totalPages - 1);
+            }
+            const startIndex = currentPage * PAGE_SIZE;
+            const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+            const pageCases = sortedCases.slice(startIndex, endIndex);
+
+            if (pageCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:40px; color:var(--text-muted);">No cases found.</td></tr>';
+                updatePaginationControls(0, 0, 0);
+                return;
+            }
+
+            pageCases.forEach((c, pageIndex) => {
+                const index = startIndex + pageIndex;
+                const dateReq = c.dl_requestdatetime ? new Date(c.dl_requestdatetime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A';
+                const dateDel = c.dl_deliverydate ? new Date(c.dl_deliverydate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A';
+                const remakeRequestedAt = c.dl_requestdatetime ? new Date(c.dl_requestdatetime).toLocaleString() : 'No';
+                // Resolve remake reason text — prefer the direct text field
+                const remakeReasonText = c.dl_remakereasontext ||
+                    (c.dl_RemakeReason && c.dl_RemakeReason.dl_name) ||
+                    c['_dl_remakereason_value@OData.Community.Display.V1.FormattedValue'] ||
+                    c['dl_remakereason@OData.Community.Display.V1.FormattedValue'] ||
+                    c['dl_reasonforremake@OData.Community.Display.V1.FormattedValue'] ||
+                    c.dl_remakereason ||
+                    c.dl_reasonforremake ||
+                    getRemakeDetailFromNotes(c.dl_remakenotes, 'Reason') ||
+                    '-';
+                const remakeCategoryText = getRemakeDetailFromNotes(c.dl_remakenotes, 'Reason Category');
+
+                let badgeClass = 'bg-new';
+                // Using both raw value and formatted value for badge highlighting
+                if (c.dl_status === 121840001 || c['dl_status@OData.Community.Display.V1.FormattedValue'] === 'In Progress') badgeClass = 'bg-prog';
+                if (c.dl_status === 121840004 || c['dl_status@OData.Community.Display.V1.FormattedValue'] === 'Remake') badgeClass = 'bg-remake';
+                if (c.dl_status === 121840006 || c['dl_status@OData.Community.Display.V1.FormattedValue'] === 'Fail Remake') badgeClass = 'bg-danger';
+                if (c.dl_status === 121840007 || c['dl_status@OData.Community.Display.V1.FormattedValue'] === 'Done') badgeClass = 'bg-success';
+
+                const statusName = c['dl_status@OData.Community.Display.V1.FormattedValue'] || 'New';
+                if (statusName.toLowerCase() === 'rejected' || c.dl_status === 121840005) badgeClass = 'bg-rejected';
+
+                // Resolve Patient Name and Code
+                let patientName = "-";
+                let patientCode = "";
+                let patientPhone = "";
+
+                if (c.dl_PatientKSA) {
+                    patientName = c.dl_PatientKSA.opd_patientname || c['_dl_patientksa_value@OData.Community.Display.V1.FormattedValue'] || "-";
+                    patientCode = c.dl_PatientKSA.cr18c_patientbu || c.dl_PatientKSA.opd_patientcode || "";
+                    patientPhone = c.dl_PatientKSA.opd_phonenumber || "";
+                } else {
+                    patientName = c['_dl_patientksa_value@OData.Community.Display.V1.FormattedValue'] || "-";
+                }
+
+                const patientMeta = [patientCode, patientPhone].filter(Boolean).join(' | ');
+                const patientDisplay = patientMeta ? `${patientName} <br/><span style="font-size:0.75rem; color:var(--text-muted);">${patientMeta}</span>` : patientName;
+
+                // Resolve Doctor Name
+                let doctorName = "-";
+                if (c.dl_Doctor) {
+                    doctorName = c.dl_Doctor.fullname || doctorName;
+                } else {
+                    doctorName = c['_dl_doctor_value@OData.Community.Display.V1.FormattedValue'] || doctorName;
+                }
+
+                // Resolve Service Name and ID
+                let serviceName = "-";
+                let serviceId = c._dl_services_value || "";
+                if (c.dl_Services) {
+                    serviceName = c.dl_Services.dl_name || serviceName;
+                    serviceId = c.dl_Services.dl_dlservicesid || serviceId;
+                } else {
+                    serviceName = c['_dl_services_value@OData.Community.Display.V1.FormattedValue'] || serviceName;
+                }
+
+                const teethInfo = c['dl_tooth21@OData.Community.Display.V1.FormattedValue'] ? `<span style="font-size:0.75rem;color:var(--text-muted);display:block;">Teeth: ${c['dl_tooth21@OData.Community.Display.V1.FormattedValue']}</span>` : '';
+
+                const priorityVal = c.dl_priority;
+                const priorityText = priorityVal === 3 ? 'Top Priority' : (priorityVal === 2 ? 'Urgent' : 'Normal');
+                const priorityColor = priorityVal === 3 ? '#991b1b' : (priorityVal === 2 ? '#9a3412' : '#166534');
+                const priorityBg = priorityVal === 3 ? '#fee2e2' : (priorityVal === 2 ? '#ffedd5' : '#f0fdf4');
+                const priorityBorder = priorityVal === 3 ? '#fca5a5' : (priorityVal === 2 ? '#fed7aa' : '#bbf7d0');
+
+                const shadeText = c['dl_shade@OData.Community.Display.V1.FormattedValue'] || 
+                                  (c.dl_shade === 121840000 ? 'A1' :
+                                   c.dl_shade === 121840001 ? 'A2' :
+                                   c.dl_shade === 121840002 ? 'A3' :
+                                   c.dl_shade === 121840003 ? 'A3.5' :
+                                   c.dl_shade === 121840004 ? 'A4' :
+                                   c.dl_shade === 121840005 ? 'B1' :
+                                   c.dl_shade === 121840006 ? 'B2' :
+                                   c.dl_shade === 121840007 ? 'B3' :
+                                   c.dl_shade === 121840008 ? 'B4' :
+                                   c.dl_shade === 121840009 ? 'C1' :
+                                   c.dl_shade === 121840010 ? 'C2' :
+                                   c.dl_shade === 121840011 ? 'C3' :
+                                   c.dl_shade === 121840012 ? 'C4' :
+                                   c.dl_shade === 121840013 ? 'D2' :
+                                   c.dl_shade === 121840014 ? 'D3' :
+                                   c.dl_shade === 121840015 ? 'D4' : '');
+
+                const showRemake = isRemakeCase(c) || c.dl_status === 121840004;
+
+                let tr = `
+                    <tr class="main-row" onclick="openCaseWebResourceForm('${c.dl_caserequestid}')">
+                        <td><div class="expand-icon" onclick="event.stopPropagation(); toggleExpand('row${index}', this.closest('tr'), '${c.dl_caserequestid}', '${serviceId}', 'steps-tbody-${index}', '${index}')">></div></td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <a href="#" onclick="openCaseWebResourceForm('${c.dl_caserequestid}'); return false;" style="color: var(--primary); font-weight: bold; text-decoration: underline;">${c.dl_name || 'N/A'}</a>
+                                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 1px;">
+                                    ${shadeText ? `<span style="font-size:0.7rem; color:var(--text-muted); background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:1px 5px; font-weight:600;">Shade: ${shadeText}</span>` : ''}
+                                    ${priorityText ? `<span style="font-size:0.7rem; color:${priorityColor}; background:${priorityBg}; border:1px solid ${priorityBorder}; border-radius:4px; padding:1px 5px; font-weight:600;">${priorityText}</span>` : ''}
+                                </div>
+                                ${showRemake && remakeReasonText && remakeReasonText !== '-' ? `<div style="display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; color:#c53030; font-weight:600; background:#fff5f5; border:1px solid #feb2b2; border-radius:12px; padding:2px 8px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top: 2px;" title="${remakeReasonText}"><i class="fa-solid fa-triangle-exclamation" style="font-size:0.65rem;"></i> ${remakeReasonText}</div>` : ''}
+                            </div>
+                        </td>
+                        <td>${patientDisplay}</td>
+                        <td>${doctorName}</td>
+                        <td>${serviceName} ${teethInfo}</td>
+                        <td>${dateReq}</td>
+                        <td>${dateDel}</td>
+                        <td><span class="badge ${badgeClass}">${statusName}</span></td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button onclick="event.stopPropagation(); openRemakeModal('${c.dl_caserequestid}', '${(c.dl_name || '').replace(/'/g, "\\'")}')"
+                                style="display:inline-flex; align-items:center; gap:5px; padding: 5px 12px; font-size: 0.75rem; font-weight: 700; border-radius: 20px; border: none; background: linear-gradient(135deg, #f97316, #ea580c); color: white; cursor: pointer; box-shadow: 0 2px 6px rgba(234,88,12,0.35); letter-spacing: 0.3px; white-space:nowrap; transition: box-shadow 0.2s;"
+                                onmouseover="this.style.boxShadow='0 4px 12px rgba(234,88,12,0.5)'" onmouseout="this.style.boxShadow='0 2px 6px rgba(234,88,12,0.35)'">
+                                <i class="fa-solid fa-rotate-left" style="font-size:0.7rem;"></i> Remake
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="9" style="padding: 0;">
+                            <div class="subgrid-wrapper" id="row${index}">
+                                <div id="remake-decision-sec-${index}" style="display: none; margin-bottom: 20px; padding: 18px; border-radius: var(--radius-md); background: white; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                                    <div style="font-weight: 800; color: var(--primary); margin-bottom: 12px; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-scale-balanced"></i> Advisor Remake Decision
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                        <div>
+                                            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Advisor Decision</span>
+                                            <span id="remake-decision-val-${index}">-</span>
+                                        </div>
+                                        <div style="grid-column: span 2;">
+                                            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Decision Justification</span>
+                                            <span id="remake-justification-val-${index}" style="font-weight: 600; font-size: 0.9rem; color: var(--text-dark);">-</span>
+                                        </div>
+                                        <div>
+                                            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Decision Date</span>
+                                            <span id="remake-date-val-${index}" style="font-weight: 600; font-size: 0.9rem; color: var(--text-dark);">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="remake-details-sec-${index}" style="display: ${showRemake ? 'block' : 'none'}; margin-bottom: 20px; padding: 18px; border-radius: var(--radius-md); background: #fff5f5; border: 1px solid #feb2b2; box-shadow: var(--shadow-sm);">
+                                    <div style="font-weight: 800; color: #c53030; margin-bottom: 12px; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Remake Request Details
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                        <div>
+                                            <span style="font-size: 0.75rem; font-weight: 700; color: #c53030; text-transform: uppercase; display: block; margin-bottom: 4px;">Remake Reason</span>
+                                            <span style="font-weight: 600; font-size: 0.9rem; color: #742a2a;">${remakeReasonText}</span>
+                                        </div>
+                                        <div style="grid-column: span 2;">
+                                            <span style="font-size: 0.75rem; font-weight: 700; color: #c53030; text-transform: uppercase; display: block; margin-bottom: 4px;">Remake Notes</span>
+                                            <span style="font-weight: 600; font-size: 0.9rem; color: #742a2a;">${c.dl_remakenotes || 'No notes provided.'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                                    <b style="color:var(--primary); font-size: 1.1rem;">Live Production Workflow</b>
+                                    <div class="subgrid-actions" style="margin-top: 0; padding: 0; display: flex; gap: 8px;">
+                                         <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.8rem;" onclick="openCaseWebResourceForm('${c.dl_caserequestid}')">Edit Clinical Details</button>
+                                         <button class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="event.stopPropagation(); openRemakeModal('${c.dl_caserequestid}', '${(c.dl_name || '').replace(/'/g, "\\'")}')">Remake</button>
+                                         <button class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem; background: #dc2626; border-color: #dc2626;" onclick="event.stopPropagation(); rejectCase('${c.dl_caserequestid}', '${(c.dl_name || '').replace(/'/g, "\\'")}')">Reject</button>
+                                     </div>
+                                </div>
+                                <div class="sub-table">
+                                    <table style="width: 100%;">
+                                        <tr style="background:#f1f5f9;">
+                                            <th style="width: 80px;">Seq</th>
+                                            <th>Production Step</th>
+                                            <th style="width: 150px;">Status</th>
+                                        </tr>
+                                        <tbody id="steps-tbody-${index}">
+                                            <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Loading production steps...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', tr);
+            });
+
+            updatePaginationControls(startIndex, endIndex, totalItems);
+        }
+
+        function updatePaginationControls(start, end, total) {
+            const info = document.getElementById('pagination-info');
+            const btnContainer = document.getElementById('pagination-buttons');
+            if (!info || !btnContainer) return;
+
+            if (total === 0) {
+                info.innerText = 'Showing 0 to 0 of 0 entries';
+                btnContainer.innerHTML = '';
+                return;
+            }
+
+            info.innerText = `Showing ${start + 1} to ${end} of ${total} entries | Page ${currentPage + 1} of ${Math.ceil(total / PAGE_SIZE)}`;
+
+            const prevDisabled = currentPage === 0 ? 'disabled' : '';
+            const nextDisabled = end >= total ? 'disabled' : '';
+
+            btnContainer.innerHTML = `
+                <button class="btn pagination-btn" ${prevDisabled} onclick="changePage(${currentPage - 1})">
+                    <i class="fa-solid fa-chevron-left"></i> Previous
+                </button>
+                <button class="btn pagination-btn" ${nextDisabled} onclick="changePage(${currentPage + 1})">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            `;
+        }
+
+        async function openDataverseForm(id) {
+            if (!_xrm || !_xrm.Navigation) {
+                await showAlert("Navigation API not available.", "Error");
+                return;
+            }
+            const entityFormOptions = {
+                entityName: "dl_caserequest",
+                entityId: id,
+                openInNewWindow: false
+            };
+            _xrm.Navigation.openForm(entityFormOptions).then(
+                function (success) { console.log(success); },
+                function (error) { console.error(error); }
+            );
+        }
+
+        async function loadSteps(caseId, serviceId, tbodyId, index) {
+            const tbody = document.getElementById(tbodyId);
+            if (!caseId || caseId === "undefined") {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">No case linked to this request.</td></tr>';
+                return;
+            }
+
+            // Check if already loaded
+            if (tbody.getAttribute('data-loaded') === 'true') return;
+
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Loading production steps...</td></tr>';
+            try {
+                // Fetch actual case steps and remake approvals in parallel
+                const stepsPromise = _xrm.WebApi.online.retrieveMultipleRecords("dl_casestep",
+                    `?$select=dl_name,dl_stepstatus,dl_delayjustification,dl_delayflag,_dl_delayreason_value&$expand=dl_Step($select=dl_sequencenumber,dl_stepname),dl_DelayReason($select=dl_reason)&$filter=_dl_case_value eq ${caseId}&$orderby=dl_Step/dl_sequencenumber asc`);
+
+                const remakePromise = _xrm.WebApi.online.retrieveMultipleRecords("dl_remakeapprovals",
+                    `?$select=dl_advisordecision,dl_advisorjustification,dl_advisordecisionat&$filter=_dl_case_value eq ${caseId}&$orderby=createdon desc&$top=1`);
+
+                const [result, remakeResult] = await Promise.all([stepsPromise, remakePromise]);
+
+                // Render Remake Decision if it exists
+                if (remakeResult && remakeResult.entities.length > 0) {
+                    const r = remakeResult.entities[0];
+                    const decisionSec = document.getElementById(`remake-decision-sec-${index}`);
+                    const decisionVal = document.getElementById(`remake-decision-val-${index}`);
+                    const justificationVal = document.getElementById(`remake-justification-val-${index}`);
+                    const dateVal = document.getElementById(`remake-date-val-${index}`);
+
+                    if (decisionSec) {
+                        decisionSec.style.display = 'block';
+
+                        const decCode = r.dl_advisordecision;
+                        const decText = r['dl_advisordecision@OData.Community.Display.V1.FormattedValue'] ||
+                                      (decCode === 121840000 ? 'Approved' : decCode === 121840001 ? 'Rejected' : 'Pending');
+
+                        let badgeStyle = '';
+                        let badgeIcon = '';
+                        if (decCode === 121840000) {
+                            badgeStyle = 'background: #e6fcf5; color: #0ca678; border: 1px solid #c3fae8; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;';
+                            badgeIcon = '<i class="fa-solid fa-circle-check"></i>';
+                        } else if (decCode === 121840001) {
+                            badgeStyle = 'background: #fff5f5; color: #f03e3e; border: 1px solid #ffe3e3; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;';
+                            badgeIcon = '<i class="fa-solid fa-circle-xmark"></i>';
+                        } else {
+                            badgeStyle = 'background: #fff9db; color: #f59f00; border: 1px solid #fff3bf; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;';
+                            badgeIcon = '<i class="fa-solid fa-clock"></i>';
+                        }
+
+                        decisionVal.innerHTML = `<span style="${badgeStyle}">${badgeIcon} ${decText}</span>`;
+                        justificationVal.innerText = r.dl_advisorjustification || 'No justification provided by advisor.';
+                        dateVal.innerText = r.dl_advisordecisionat ? new Date(r.dl_advisordecisionat).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A';
+                    }
+                }
+
+                // Render production steps
+                tbody.innerHTML = '';
+                if (result.entities.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No production steps found for this case.</td></tr>';
+                } else {
+                    result.entities.forEach(cs => {
+                        const stepName = cs.dl_Step?.dl_stepname || cs.dl_name || "Unknown Step";
+                        const seq = cs.dl_Step?.dl_sequencenumber || "-";
+                        const status = cs['dl_stepstatus@OData.Community.Display.V1.FormattedValue'] || 'New';
+
+                        let badgeClass = 'bg-new';
+                        if (status === 'In Progress') badgeClass = 'bg-prog';
+                        if (status === 'Done' || status === 'Completed') badgeClass = 'bg-success';
+                        if (status === 'Delayed') badgeClass = 'bg-delay';
+
+                        const isDelayed = cs.dl_stepstatus == 121840002 || status === 'Delayed' || cs.dl_delayflag === true;
+                        const delayReasonText = (cs.dl_DelayReason && cs.dl_DelayReason.dl_reason) || cs['_dl_delayreason_value@OData.Community.Display.V1.FormattedValue'] || cs.dl_delayjustification || '';
+
+                        tbody.insertAdjacentHTML('beforeend', `
+                            <tr>
+                                <td>${seq}</td>
+                                <td>
+                                    <div>${stepName}</div>
+                                    ${isDelayed && delayReasonText ? `<div style="font-size:0.75rem; color:#b91c1c; font-weight:600; background:#fef2f2; border:1px solid #fee2e2; border-radius:8px; padding:2px 8px; margin-top:5px; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-triangle-exclamation" style="font-size:0.7rem;"></i> Delay Reason: ${delayReasonText}</div>` : ''}
+                                </td>
+                                <td><span class="badge ${badgeClass}" style="font-size:0.7rem; width:100px; text-align:center;">${status}</span></td>
+                            </tr>
+                        `);
+                    });
+                    tbody.setAttribute('data-loaded', 'true');
+
+                    // Auto-complete: if every step is Done, mark the Case Request as Completed
+                    const allDone = result.entities.length > 0 &&
+                        result.entities.every(cs => cs.dl_stepstatus === 121840003);
+                    if (allDone) {
+                        try {
+                            await _xrm.WebApi.online.updateRecord("dl_caserequest", caseId, {
+                                "dl_status": 121840005
+                            });
+                            // Refresh the status badge in the row
+                            const rowBadge = document.querySelector(`#row${index}`)?.closest('tr')?.previousElementSibling?.querySelector('.badge');
+                            if (rowBadge) {
+                                rowBadge.className = 'badge bg-success';
+                                rowBadge.innerText = 'Completed';
+                            }
+                        } catch (autoCompleteErr) {
+                            console.warn("Auto-complete case update failed:", autoCompleteErr);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading steps", e);
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:red;">Error loading steps</td></tr>`;
+            }
+        }
+
+        async function submitCaseRequest() {
+            // Compile Form Data
+            const patientId = document.getElementById('reqPatientId').value;
+            const doctorId = document.getElementById('reqDoctor').value;
+            const serviceId = document.getElementById('reqService').value;
+            const reqDateTime = document.getElementById('reqDateTime').value;
+            const deliveryDate = document.getElementById('reqDelivery').value;
+            const priority = document.getElementById('reqPriority').value;
+            const status = document.getElementById('reqStatus').value;
+            const shade = document.getElementById('reqShade').value;
+            const details = document.getElementById('reqDetails').value;
+            const specialtyId = document.getElementById('reqSpecialty').value;
+
+            if (!patientId || !deliveryDate || !doctorId || !serviceId || !specialtyId) {
+                await showAlert("Please fill all required (*) fields.", "Required Fields");
+                return;
+            }
+
+            if (reqDateTime && deliveryDate && new Date(deliveryDate) < new Date(reqDateTime)) {
+                await showAlert("The delivery date cannot be before the request date.", "Invalid Date");
+                return;
+            }
+
+            // Map FDI tooth numbers to the 32 Choice values (121840000 - 121840031)
+            const fdiOrder = [
+                11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28,
+                31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48
+            ];
+
+            const selectedChoiceIds = Array.from(selectedTeeth)
+                .map(t => {
+                    const idx = fdiOrder.indexOf(parseInt(t));
+                    return idx !== -1 ? (121840000 + idx) : null;
+                })
+                .filter(id => id !== null)
+                .sort((a, b) => a - b);
+
+            const toothChoiceString = selectedChoiceIds.join(', ');
+
+            const dataversePayload = {
+                "dl_Doctor@odata.bind": `/systemusers(${doctorId})`,
+                "dl_SubSpeciality@odata.bind": `/dl_subspecialities(${specialtyId})`,
+                "dl_Services@odata.bind": `/dl_dlserviceses(${serviceId})`,
+                "dl_requestdatetime": reqDateTime ? new Date(reqDateTime).toISOString() : new Date().toISOString(),
+                "dl_deliverydate": new Date(deliveryDate).toISOString(),
+                "dl_priority": parseInt(priority) || 1,
+                "dl_clinicaldescription": details,
+                "dl_tooth21": toothChoiceString
+            };
+
+            dataversePayload["dl_PatientKSA@odata.bind"] = `/opd_ksapatientses(${patientId})`;
+
+            // Only add status and shade if they are valid numbers
+            if (!isNaN(parseInt(status))) dataversePayload.dl_status = parseInt(status);
+            if (!isNaN(parseInt(shade))) dataversePayload.dl_shade = parseInt(shade);
+
+            console.log("Submitting to Dataverse:", dataversePayload);
+
+            const btn = document.getElementById('submitCaseBtn');
+            const originalLabel = btn ? btn.innerText : '';
+            if (btn) btn.innerText = 'Submitting...';
+            if (btn) btn.disabled = true;
+
+            if (_xrm && _xrm.WebApi) {
+                try {
+                    if (editingCaseId) {
+                        await _xrm.WebApi.online.updateRecord("dl_caserequest", editingCaseId, dataversePayload);
+                        await showAlert("Case Request updated successfully in Dataverse!", "Success");
+                    } else {
+                        await _xrm.WebApi.online.createRecord("dl_caserequest", dataversePayload);
+                        await showAlert("Case Request created successfully in Dataverse!", "Success");
+                    }
+                    closeModal();
+                    fetchCases(); // Refresh Grid
+                } catch (e) {
+                    console.error("Xrm.WebApi create failed", e);
+                    await showAlert("Error submitting request: " + e.message, "Error");
+                }
+            } else {
+                await showAlert("Cannot connect to Dataverse. Xrm.WebApi is missing.", "Error");
+            }
+
+            if (btn) { btn.innerText = originalLabel; btn.disabled = false; }
+        }
+
+        async function submitRemakeRequest() {
+            if (!activeRemakeCaseId) {
+                await showAlert("No case selected for remake.", "Error");
+                return;
+            }
+
+            const category = document.getElementById('remakeCategory').value;
+            const reason = document.getElementById('remakeReason').value;
+            const reasonText = document.getElementById('remakeReason').selectedOptions[0]?.text || reason;
+            const notes = document.getElementById('remakeNotes').value.trim();
+            const shadeModification = document.getElementById('remakeShadeModification').value;
+            const newShade = document.getElementById('remakeNewShade').value;
+            const remakeDeliveryDate = document.getElementById('remakeDeliveryDate').value;
+            const remakeRequestAt = document.getElementById('remakeRequestAt').value;
+
+            if (!category || !reason) {
+                await showAlert("Please select remake category and reason.", "Required Fields");
+                return;
+            }
+            if (!remakeDeliveryDate) {
+                await showAlert("Please set a Remake Delivery Date.", "Required Fields");
+                return;
+            }
+
+            if (remakeRequestAt && remakeDeliveryDate && new Date(remakeDeliveryDate) < new Date(remakeRequestAt)) {
+                await showAlert("The remake delivery date cannot be before the remake request date.", "Invalid Date");
+                return;
+            }
+
+            if (!_xrm || !_xrm.WebApi) {
+                await showAlert("Cannot connect to Dataverse. Xrm.WebApi is missing.", "Error");
+                return;
+            }
+
+            // Only update remake-specific fields — original dl_status and dl_requestdatetime are NOT touched
+            const payload = {
+                dl_remakeflag: REMAKE_FLAG_YES,
+                dl_remakenotes: notes,
+                dl_remakedeliverydate: new Date(remakeDeliveryDate).toISOString()
+            };
+
+            // Shade modification — Boolean field in Dataverse
+            if (shadeModification !== '') {
+                payload.dl_shademodification = shadeModification === 'true';
+            }
+            // New shade (Choice/integer) — only save when shade modification is Yes
+            if (shadeModification === 'true' && newShade !== '') {
+                payload.dl_newshade = parseInt(newShade);
+            }
+
+            if (remakeReasonLookupMode) {
+                payload["dl_RemakeReason@odata.bind"] = `/${REMAKE_REASON_ENTITY_SET_NAME}(${reason})`;
+            } else {
+                await showAlert("Remake reasons lookup records could not be loaded, so the reason cannot be saved yet.", "Error");
+                return;
+            }
+
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_caserequest", activeRemakeCaseId, payload);
+                await showAlert("Remake request saved successfully.", "Success");
+                closeRemakeModal();
+                fetchCases();
+            } catch (e) {
+                console.error("Error updating remake request", e);
+                await showAlert("Error saving remake request: " + e.message, "Error");
+            }
+        }
+
+        let statusChoices = [];
+
+        async function loadStatusChoices() {
+            const select = document.getElementById('reqStatus');
+            if (!select) return;
+            if (!_xrm || !_xrm.Utility || !_xrm.Utility.getEntityMetadata) {
+                // Mock fallback
+                statusChoices = [
+                    { value: 121840000, label: "New" },
+                    { value: 121840004, label: "Remake" },
+                    { value: 121840006, label: "Fail Remake" },
+                    { value: 121840005, label: "Rejected" },
+                    { value: 121840007, label: "Done" }
+                ];
+                populateStatusDropdown(select, statusChoices);
+                return;
+            }
+            try {
+                const metadata = await _xrm.Utility.getEntityMetadata("dl_caserequest", ["dl_status"]);
+                let attr = null;
+                if (metadata.Attributes && typeof metadata.Attributes.get === "function") {
+                    attr = metadata.Attributes.get("dl_status");
+                } else if (metadata.Attributes) {
+                    attr = metadata.Attributes["dl_status"];
+                }
+                
+                let options = [];
+                if (attr) {
+                    if (Array.isArray(attr.OptionSet)) {
+                        options = attr.OptionSet;
+                    } else if (attr.OptionSet && Array.isArray(attr.OptionSet.Options)) {
+                        options = attr.OptionSet.Options;
+                    }
+                }
+                
+                statusChoices = options.map(opt => {
+                    const val = opt.Value !== undefined ? opt.Value : opt.value;
+                    const label = opt.Label !== undefined ? (opt.Label.UserLocalizedLabel ? opt.Label.UserLocalizedLabel.Label : opt.Label) : (opt.Text !== undefined ? opt.Text : opt.text);
+                    return { value: val, label: label };
+                }).filter(o => o.value !== undefined && o.label);
+
+                if (statusChoices.length > 0) {
+                    populateStatusDropdown(select, statusChoices);
+                }
+            } catch (e) {
+                console.warn("Could not load status choices from metadata, using fallback", e);
+                statusChoices = [
+                    { value: 121840000, label: "New" },
+                    { value: 121840004, label: "Remake" },
+                    { value: 121840006, label: "Fail Remake" },
+                    { value: 121840005, label: "Rejected" },
+                    { value: 121840007, label: "Done" }
+                ];
+                populateStatusDropdown(select, statusChoices);
+            }
+        }
+
+        function populateStatusDropdown(select, choices) {
+            const currentVal = select.value;
+            select.innerHTML = '';
+            choices.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.value;
+                opt.text = c.label;
+                select.appendChild(opt);
+            });
+            if (currentVal) {
+                select.value = currentVal;
+            }
+        }
+
+        async function rejectCase(caseId, caseName) {
+            const confirmed = await showConfirm(`Are you sure you want to reject the case "${caseName || ''}"?`, "Reject Case");
+            if (!confirmed) return;
+            
+            // Find the Rejected status value from our loaded choices
+            let rejectedVal = 121840005; // Default fallback if metadata load fails or doesn't find it
+            const found = statusChoices.find(c => c.label.toLowerCase() === "rejected");
+            if (found) {
+                rejectedVal = found.value;
+            }
+            
+            if (!_xrm || !_xrm.WebApi) {
+                await showAlert(`Mock: Case "${caseName}" status updated to Rejected (Value: ${rejectedVal})`, "Mock Event");
+                const record = currentCases.find(c => c.dl_caserequestid === caseId);
+                if (record) {
+                    record.dl_status = rejectedVal;
+                    record['dl_status@OData.Community.Display.V1.FormattedValue'] = 'Rejected';
+                }
+                renderCaseGrid(currentCases);
+                return;
+            }
+            
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_caserequest", caseId, {
+                    "dl_status": rejectedVal
+                });
+                await showAlert("Case request status updated to Rejected.", "Success");
+                fetchCases();
+            } catch (e) {
+                console.error("Error rejecting case", e);
+                await showAlert("Error rejecting case: " + e.message, "Error");
+            }
+        }
+
+        // On Load
+        function initDashboard() {
+            fetchCases();
+            loadPatients();
+            loadDoctors();
+            loadSubspecialities();
+            loadRemakeReasons();
+            loadStatusChoices();
+
+            // Set up date validation event listeners
+            document.getElementById('reqDelivery').addEventListener('change', function () {
+                const reqDate = document.getElementById('reqDateTime').value;
+                const delDate = this.value;
+                if (reqDate && delDate && new Date(delDate) < new Date(reqDate)) {
+                    this.style.borderColor = 'var(--danger)';
+                    this.style.boxShadow = '0 0 0 3px rgba(251, 55, 72, 0.1)';
+                } else {
+                    this.style.borderColor = '';
+                    this.style.boxShadow = '';
+                }
+            });
+
+            document.getElementById('remakeDeliveryDate').addEventListener('change', function () {
+                const reqDate = document.getElementById('remakeRequestAt').value;
+                const delDate = this.value;
+                if (reqDate && delDate && new Date(delDate) < new Date(reqDate)) {
+                    this.style.borderColor = 'var(--danger)';
+                    this.style.boxShadow = '0 0 0 3px rgba(251, 55, 72, 0.1)';
+                } else {
+                    this.style.borderColor = '';
+                    this.style.boxShadow = '';
+                }
+            });
+        }
+
+        initDashboard();
+
+    </script>
+</body>
+
+</html>

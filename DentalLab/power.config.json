@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "appId": "5db3b879-1e28-4125-87ae-b11f1f3f23b4",
+  "appDisplayName": " Dental Lab Services Requests",
+  "region": "prod",
+  "appType": "CodeApp",
+  "environmentId": "cd78a59b-e16f-e4aa-b0a1-8e450a70ed56",
+  "description": " ",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {
+    "d278e009-8165-4dd5-b584-245f5d814204": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "displayName": "Microsoft Dataverse",
+      "dataSources": [
+        "commondataserviceforapps"
+      ],
+      "authenticationType": "Oauth",
+      "dataSets": {}
+    }
+  },
+  "databaseReferences": {}
+}

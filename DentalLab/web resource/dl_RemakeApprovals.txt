@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalLab Pro - Remake Approvals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #A08561; /* Gold Main */
+            --primary-hover: #2B170C; /* Gold 600 */
+            --primary-light: #F8E5CA; /* Gold 100 */
+            --secondary: #49604C; /* Green Main */
+            --bg-color: #F7F7F7; /* Black 200 */
+            --surface: #ffffff;
+            --text-dark: #211C1E; /* Black 600 */
+            --text-muted: #707070; /* Black 500 */
+            --border-color: #EDEDED; /* Black 300 */
+            --hover-bg: #F7F7F7; /* Black 200 */
+            --success: #1FC16B;
+            --warning: #FB9237;
+            --danger: #FB3748;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --radius-md: 12px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-shell {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 72px 1fr;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, var(--primary), #D4AF37);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(160, 133, 97, 0.25);
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            overflow: hidden;
+        }
+
+        /* --- MASTER LIST --- */
+        .master-list {
+            background: white;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .approval-card {
+            background: white;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .approval-card:hover {
+            border-color: var(--primary-light);
+            background: var(--hover-bg);
+            transform: translateY(-2px);
+        }
+
+        .approval-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px -8px rgba(15, 118, 110, 0.2);
+            background: linear-gradient(90deg, var(--primary-light) 0%, transparent 100%);
+        }
+
+        .approval-name {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .approval-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .status-pending {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* --- DETAIL VIEW --- */
+        .detail-view {
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            background: #f8fafc;
+        }
+
+        .detail-container {
+            width: 100%;
+            max-width: 800px;
+            display: none;
+        }
+
+        .detail-container.active {
+            display: block;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .detail-header {
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        .detail-header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            margin-bottom: 8px;
+        }
+
+        .detail-header p {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .info-val {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: #fdfdfd;
+            transition: 0.2s;
+        }
+
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: var(--primary);
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .decision-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .reject-section {
+            background: #fff5f5;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .reject-section .form-label {
+            color: var(--danger);
+        }
+
+        .decision-btn {
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .decision-btn.approve:hover {
+            border-color: var(--success);
+            color: var(--success);
+            background: #f0fdf4;
+        }
+
+        .decision-btn.reject:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .decision-btn.active.approve {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .decision-btn.active.reject {
+            border-color: var(--danger);
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), #14b8a6);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 15px rgba(15, 118, 110, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(15, 118, 110, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .pill {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .pill.secondary {
+            background: white;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .pill.secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--hover-bg);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: #0f172a;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-weight: 700;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+            height: 100%;
+        }
+
+        /* --- BACK BUTTON --- */
+        .back-to-list-btn {
+            display: none;
+            background: white;
+            border: 1.5px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 20px;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .back-to-list-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 900px) {
+            .app-shell {
+                grid-template-rows: auto 1fr !important;
+            }
+            .topbar {
+                padding: 0 16px !important;
+            }
+            .main-content {
+                grid-template-columns: 1fr !important;
+            }
+            .master-list {
+                display: flex !important;
+                border-right: none !important;
+                border-bottom: 1px solid var(--border-color);
+                max-height: 100vh;
+                overflow-y: auto;
+            }
+            .detail-view {
+                display: none !important;
+            }
+            .mobile-detail-active .master-list {
+                display: none !important;
+            }
+            .mobile-detail-active .detail-view {
+                display: flex !important;
+                flex-direction: column !important;
+                padding: 20px !important;
+                overflow-y: auto !important;
+                justify-content: flex-start !important;
+            }
+            .back-to-list-btn {
+                display: flex;
+            }
+            .detail-card {
+                padding: 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .detail-header h1 { font-size: 1.3rem !important; }
+        }
+        @media (max-width: 576px) {
+            .grid-2 {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+            .decision-group {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+            .actions {
+                flex-direction: column-reverse !important;
+                align-items: stretch !important;
+            }
+            .actions .btn-submit,
+            .actions .pill {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                <div class="brand-name">Remake Approvals</div>
+            </div>
+            <div id="loading" style="display:none; font-size: 0.8rem; font-weight: 700; color: var(--primary);">
+                <i class="fa-solid fa-spinner fa-spin"></i> Syncing with Dataverse...
+            </div>
+        </header>
+
+        <main class="main-content">
+            <aside class="master-list" id="masterList">
+                <div class="empty-state">Loading approvals...</div>
+            </aside>
+
+            <section class="detail-view">
+                <button class="back-to-list-btn" onclick="goBackToList()"><i class="fa-solid fa-arrow-left"></i> Back to List</button>
+                <div id="emptyView" class="empty-state">
+                    <div style="font-size: 4rem; margin-bottom: 24px; opacity: 0.3;"><i class="fa-solid fa-file-signature"></i></div>
+                    <h3 style="color: var(--text-dark); font-size: 1.5rem; font-weight: 800;">Select Request</h3>
+                    <p style="max-width: 320px; margin-top: 12px;">Choose a remake request from the list to review case
+                        details and provide your decision.</p>
+                </div>
+
+                <div class="detail-container" id="detailContainer">
+                    <!-- Form rendered via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Action completed</span></div>
+
+    <script>
+        const _xrm = (typeof Xrm !== "undefined") ? Xrm : (typeof parent !== "undefined" && typeof parent.Xrm !== "undefined" ? parent.Xrm : null);
+
+        let approvals = [];
+        let selectedApproval = null;
+        let currentDecision = null;
+        let remakeReasons = [];
+        let selectedRemakeReasonId = null;
+        let remakeReasonsLoaded = false;
+        let successfulEntityName = "dl_remakeapprovals"; // Default
+        let rejectedCaseStatusValue = 121840005; // Default fallback if metadata load fails
+
+        async function fetchRemakeReasons() {
+            if (remakeReasonsLoaded) return;
+            if (!_xrm || !_xrm.WebApi) {
+                // Mock reasons for dev
+                remakeReasons = [
+                    { id: "r1", name: "Color Mismatch" },
+                    { id: "r2", name: "Poor Fit" },
+                    { id: "r3", name: "Fracture" },
+                    { id: "r4", name: "Wrong Shade" },
+                    { id: "r5", name: "Patient Request" }
+                ];
+                remakeReasonsLoaded = true;
+                return;
+            }
+            try {
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords(
+                    "dl_remakereason",
+                    "?$select=dl_remakereasonid,dl_reason,dl_reasoncategory&$orderby=dl_reasoncategory asc,dl_reason asc"
+                );
+                remakeReasons = res.entities
+                    .filter(e => e.dl_remakereasonid)
+                    .map(e => ({
+                        id: e.dl_remakereasonid,
+                        name: e.dl_reason || 'Unknown',
+                        category: e.dl_reasoncategory || 'Other'
+                    }));
+                remakeReasonsLoaded = true;
+            } catch (e) {
+                console.warn("Could not load remake reasons", e);
+            }
+        }
+
+        async function fetchApprovals() {
+            const container = document.getElementById('masterList');
+            // Pre-load remake reasons and status metadata in parallel
+            fetchRemakeReasons();
+            loadStatusMetadata();
+            if (!_xrm || !_xrm.WebApi) {
+                // Mock for dev
+                approvals = [
+                    { id: "1", name: "RMK-24001", caseName: "CASE-9921", reason: "Color mismatch with adjacent teeth", status: "Pending", statusCode: null, caseId: "c1", toothSelected: "21", remakeNotes: "Shade was too bright" },
+                    { id: "2", name: "RMK-24002", caseName: "CASE-9925", reason: "Fractured during trial", status: "Approved", statusCode: 121840000, caseId: "c2", toothSelected: "11, 12", remakeNotes: "Patient bit down hard" }
+                ];
+                renderMasterList();
+                return;
+            }
+
+            // Expanded query to include patient details via nested expansion
+            const query = "?$select=dl_name,dl_advisordecision,dl_advisorjustification,dl_advisordecisionat,_dl_case_value" +
+                "&$expand=dl_Case($select=dl_name,dl_tooth21,dl_remakenotes,dl_remakereasontext,_dl_remakereason_value,_dl_subspeciality_value,_dl_services_value,_dl_patientname_value,_dl_patientksa_value;$expand=dl_RemakeReason($select=dl_reason),dl_SubSpeciality($select=dl_name),dl_Services($select=dl_name),dl_PatientName($select=opd_patientname),dl_PatientKSA($select=opd_patientname))" +
+                "&$orderby=createdon desc";
+
+            try {
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_remakeapprovals", query);
+                successfulEntityName = "dl_remakeapprovals";
+                processResults(res.entities);
+            } catch (e) {
+                console.error("Fetch failed", e);
+                container.innerHTML = `<div class="empty-state" style="color:var(--danger); padding:20px;">
+                    <div style="font-size:2rem; margin-bottom:10px;">⚠️</div>
+                    <b>Dataverse Fetch Error</b>
+                    <p style="font-size:0.8rem; margin-top:5px; opacity:0.8;">${e.message}</p>
+                    <p style="font-size:0.7rem; margin-top:10px;">Entity: dl_remakeapprovals</p>
+                </div>`;
+            }
+        }
+
+        function processResults(entities) {
+            approvals = entities.map(e => {
+                // Dynamically resolve the ID field
+                const id = e.dl_remakeapprovalid || e.dl_remakeapprovalsid || e[Object.keys(e).find(k => k.endsWith('id'))];
+
+                return {
+                    id: id,
+                    name: e.dl_name || "Remake Request",
+                    caseName: e.dl_Case?.dl_name || e["_dl_case_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                    caseId: e._dl_case_value,
+                    reason: e.dl_Case?.dl_remakereasontext || 
+                        e.dl_Case?.dl_RemakeReason?.dl_reason ||
+                        e.dl_Case?.["_dl_remakereason_value@OData.Community.Display.V1.FormattedValue"] ||
+                        "No reason specified",
+                    remakeNotes: e.dl_Case?.dl_remakenotes || "",
+                    toothSelected: e.dl_Case?.["dl_tooth21@OData.Community.Display.V1.FormattedValue"] || e.dl_Case?.dl_tooth21 || "N/A",
+                    subSpeciality: e.dl_Case?.dl_SubSpeciality?.dl_name || e.dl_Case?.["_dl_subspeciality_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                    service: e.dl_Case?.dl_Services?.dl_name || e.dl_Case?.["_dl_services_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                    patientName: e.dl_Case?.dl_PatientName?.opd_patientname || 
+                                 e.dl_Case?.dl_PatientKSA?.opd_patientname || 
+                                 e.dl_Case?.["_dl_patientname_value@OData.Community.Display.V1.FormattedValue"] || 
+                                 e.dl_Case?.["_dl_patientksa_value@OData.Community.Display.V1.FormattedValue"] || 
+                                 "Unknown Patient",
+                    statusCode: e.dl_advisordecision || null,
+                    status: e["dl_advisordecision@OData.Community.Display.V1.FormattedValue"] || (e.dl_advisordecision !== undefined ? "Unknown" : "Pending"),
+                    justification: e.dl_advisorjustification || "",
+                    decisionAt: e.dl_advisordecisionat || null
+                };
+            });
+            renderMasterList();
+        }
+
+        function renderMasterList() {
+            const container = document.getElementById('masterList');
+            if (!approvals.length) {
+                container.innerHTML = '<div class="empty-state">No remake requests found.</div>';
+                return;
+            }
+
+            container.innerHTML = approvals.map(a => `
+                <div class="approval-card ${selectedApproval?.id === a.id ? 'active' : ''}" onclick="selectApproval('${a.id}')">
+                    <div class="approval-name">${a.name}</div>
+                    <div class="approval-meta">
+                        <span><i class="fa-solid fa-user" style="color:var(--primary); width:16px;"></i> <b>${a.patientName}</b></span>
+                        <span><i class="fa-solid fa-folder" style="width:16px;"></i> ${a.caseName}</span>
+                        <span><i class="fa-solid fa-hospital" style="width:16px;"></i> ${a.subSpeciality}</span>
+                    </div>
+                    <div class="status-pill ${getStatusClass(a.statusCode)}">${a.status}</div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusClass(code) {
+            if (code === 121840000) return 'status-approved';
+            if (code === 121840001) return 'status-rejected';
+            return 'status-pending';
+        }
+
+        function selectApproval(id) {
+            selectedApproval = approvals.find(a => a.id === id);
+            currentDecision = selectedApproval.statusCode;
+            selectedRemakeReasonId = null;
+
+            document.getElementById('emptyView').style.display = 'none';
+            document.getElementById('detailContainer').classList.add('active');
+            document.querySelector('.app-shell').classList.add('mobile-detail-active');
+
+            renderMasterList();
+            renderDetail();
+        }
+
+        function goBackToList() {
+            document.querySelector('.app-shell').classList.remove('mobile-detail-active');
+            selectedApproval = null;
+            currentDecision = null;
+            document.getElementById('emptyView').style.display = 'flex';
+            document.getElementById('detailContainer').classList.remove('active');
+            renderMasterList();
+        }
+
+        function renderDetail() {
+            const container = document.getElementById('detailContainer');
+            container.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-header">
+                        <h1>${selectedApproval.name}</h1>
+                        <p>Remake Approval Request</p>
+                    </div>
+
+                    <div class="section-title">Case Information</div>
+                    <div class="grid-2">
+                        <div class="info-box">
+                            <div class="info-label">Patient</div>
+                            <div class="info-val" style="color:var(--primary);">${selectedApproval.patientName}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Case ID</div>
+                            <div class="info-val">${selectedApproval.caseName}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Tooth Selected</div>
+                            <div class="info-val" style="color:var(--primary); font-weight:600;">${selectedApproval.toothSelected}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Sub Speciality</div>
+                            <div class="info-val">${selectedApproval.subSpeciality}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Service</div>
+                            <div class="info-val">${selectedApproval.service}</div>
+                        </div>
+                        <div class="info-box" style="grid-column: span 2;">
+                            <div class="info-label">Remake Reason</div>
+                            <div class="info-val">${selectedApproval.reason}</div>
+                            ${selectedApproval.remakeNotes ? `<div style="margin-top:8px; font-size:0.85rem; color:var(--text-muted); font-style:italic;">"${selectedApproval.remakeNotes}"</div>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="section-title">Advisor Decision ${selectedApproval.statusCode ? '<span style="color:var(--primary); margin-left:10px;">[LOCKED]</span>' : ''}</div>
+                    
+                    <div class="decision-group">
+                        <div class="decision-btn approve ${currentDecision === 121840000 ? 'active' : ''}" 
+                             ${!selectedApproval.statusCode ? 'onclick="setDecision(121840000)"' : 'style="cursor:default; opacity:0.8;"'}>
+                            <span><i class="fa-solid fa-check"></i> Approve</span>
+                        </div>
+                        <div class="decision-btn reject ${currentDecision === 121840001 ? 'active' : ''}" 
+                             ${!selectedApproval.statusCode ? 'onclick="setDecision(121840001)"' : 'style="cursor:default; opacity:0.8;"'}>
+                            <span><i class="fa-solid fa-xmark"></i> Reject</span>
+                        </div>
+                    </div>
+ 
+                    ${currentDecision === 121840001 && !selectedApproval.statusCode ? `
+                    <div class="reject-section">
+                        <div class="form-group" style="margin-bottom:16px;">
+                            <label class="form-label"><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>New Remake Reason</label>
+                            <select id="fRemakeReason" class="form-select" onchange="selectedRemakeReasonId = this.value">
+                                <option value="">— Select a Remake Reason —</option>
+                                ${(() => {
+                                    const cats = [...new Set(remakeReasons.map(r => r.category))];
+                                    return cats.map(cat => `
+                                        <optgroup label="${cat}">
+                                            ${remakeReasons.filter(r => r.category === cat).map(r =>
+                                                `<option value="${r.id}" ${selectedRemakeReasonId === r.id ? 'selected' : ''}>${r.name}</option>`
+                                            ).join('')}
+                                        </optgroup>`).join('');
+                                })()}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label"><i class="fa-solid fa-pen-to-square" style="margin-right:6px;"></i>Rejection Justification</label>
+                            <textarea id="fJustification" class="form-textarea" rows="3"
+                                      placeholder="Explain why this remake request is being rejected...">${selectedApproval.justification}</textarea>
+                        </div>
+                    </div>` : `
+                    <div class="form-group">
+                        <label class="form-label">Decision Justification</label>
+                        <textarea id="fJustification" class="form-textarea" rows="4"
+                                  placeholder="Enter reason for approval or rejection..."
+                                  ${selectedApproval.statusCode ? 'disabled' : ''}>${selectedApproval.justification}</textarea>
+                    </div>`}
+ 
+                    <div class="actions">
+                        ${!selectedApproval.statusCode ? '<button class="btn-submit" id="submitBtn" onclick="submitDecision()">Submit Decision</button>' :
+                        '<div style="color:var(--text-muted); font-weight:700; font-size:0.9rem;"><i class="fa-solid fa-lock"></i> This decision has been finalized.</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setDecision(val) {
+            currentDecision = val;
+            if (val !== 121840001) {
+                selectedRemakeReasonId = null;
+            }
+            renderDetail();
+            // Ensure remake reasons are loaded when reject is chosen
+            if (val === 121840001 && !remakeReasonsLoaded) {
+                fetchRemakeReasons().then(() => renderDetail());
+            }
+        }
+
+        async function submitDecision() {
+            if (!_xrm || !_xrm.WebApi) {
+                showToast("Mock: Decision saved!");
+                return;
+            }
+
+            if (!currentDecision) {
+                alert("Please select Approve or Reject first.");
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            btn.disabled = true;
+            loading.style.display = 'block';
+
+            // Validate: reject requires a remake reason
+            if (currentDecision === 121840001) {
+                const reasonSelect = document.getElementById('fRemakeReason');
+                selectedRemakeReasonId = reasonSelect ? reasonSelect.value : selectedRemakeReasonId;
+                if (!selectedRemakeReasonId) {
+                    alert("Please select a Remake Reason before rejecting.");
+                    btn.disabled = false;
+                    loading.style.display = 'none';
+                    return;
+                }
+            }
+
+            const payload = {
+                "dl_advisordecision": currentDecision,
+                "dl_advisorjustification": document.getElementById('fJustification').value,
+                "dl_advisordecisionat": new Date().toISOString()
+            };
+
+            try {
+                // 1. Update the Remake Approval record
+                await _xrm.WebApi.online.updateRecord(successfulEntityName, selectedApproval.id, payload);
+                
+                // 2. Sync with the Case Request record
+                if (selectedApproval.caseId) {
+                    const casePayload = {
+                        // If Approved (121840000), set Case to Remake (121840004). 
+                        // If Rejected (121840001), set Case to Rejected.
+                        "dl_status": currentDecision === 121840000 ? 121840004 : rejectedCaseStatusValue
+                    };
+                    // 3. If rejecting, also update the Remake Reason on the Case
+                    if (currentDecision === 121840001 && selectedRemakeReasonId) {
+                        casePayload["dl_RemakeReason@odata.bind"] = `/dl_remakereasons(${selectedRemakeReasonId})`;
+                    }
+                    await _xrm.WebApi.online.updateRecord("dl_caserequest", selectedApproval.caseId, casePayload);
+                }
+
+                // 3. Refresh the local data and UI
+                showToast("Decision submitted and Case status updated");
+                await fetchApprovals();
+                
+                // Keep the same record selected but with updated data
+                if (selectedApproval) {
+                    const updated = approvals.find(a => a.id === selectedApproval.id);
+                    if (updated) {
+                        selectedApproval = updated;
+                        currentDecision = selectedApproval.statusCode;
+                        renderDetail();
+                    } else {
+                        // If not found in the list (e.g. filtered out), reset view
+                        selectedApproval = null;
+                        document.getElementById('emptyView').style.display = 'flex';
+                        document.getElementById('detailContainer').classList.remove('active');
+                    }
+                }
+            } catch (e) {
+                console.error("Submission failed", e);
+                alert("Error submitting decision: " + e.message);
+            } finally {
+                btn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        function openCase() {
+            if (_xrm && _xrm.Navigation && selectedApproval.caseId) {
+                // Open in custom web resource form if possible, or standard form
+                const options = {
+                    webResourceName: "dl_CaseRequestWeb", // The name of your main dashboard web resource
+                    data: "id=" + selectedApproval.caseId
+                };
+                
+                // For now, let's open the standard form as it's more reliable for deep links
+                _xrm.Navigation.openForm({ 
+                    entityName: "dl_caserequest", 
+                    entityId: selectedApproval.caseId 
+                });
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        async function loadStatusMetadata() {
+            if (!_xrm || !_xrm.Utility || !_xrm.Utility.getEntityMetadata) return;
+            try {
+                const metadata = await _xrm.Utility.getEntityMetadata("dl_caserequest", ["dl_status"]);
+                let attr = null;
+                if (metadata.Attributes && typeof metadata.Attributes.get === "function") {
+                    attr = metadata.Attributes.get("dl_status");
+                } else if (metadata.Attributes) {
+                    attr = metadata.Attributes["dl_status"];
+                }
+                
+                let options = [];
+                if (attr) {
+                    if (Array.isArray(attr.OptionSet)) {
+                        options = attr.OptionSet;
+                    } else if (attr.OptionSet && Array.isArray(attr.OptionSet.Options)) {
+                        options = attr.OptionSet.Options;
+                    }
+                }
+                
+                const rejectOpt = options.find(opt => {
+                    const label = opt.Label !== undefined ? (opt.Label.UserLocalizedLabel ? opt.Label.UserLocalizedLabel.Label : opt.Label) : (opt.Text !== undefined ? opt.Text : opt.text);
+                    return label && label.toString().toLowerCase() === "rejected";
+                });
+                
+                if (rejectOpt) {
+                    rejectedCaseStatusValue = rejectOpt.Value !== undefined ? rejectOpt.Value : rejectOpt.value;
+                    console.log("Found Rejected status value: " + rejectedCaseStatusValue);
+                }
+            } catch (e) {
+                console.warn("Could not load status metadata in RemakeApprovals, using fallback 121840005", e);
+            }
+        }
+
+        // Init
+        fetchApprovals();
+    </script>
+</body>
+
+</html>

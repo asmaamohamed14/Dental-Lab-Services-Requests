@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delay Follow Ups | Clinical Production</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #A08561; /* Gold Main */
+            --primary-hover: #2B170C; /* Gold 600 */
+            --primary-light: #F8E5CA; /* Gold 100 */
+            --secondary: #49604C; /* Green Main */
+            --bg-color: #F7F7F7; /* Black 200 */
+            --surface: #ffffff;
+            --text-dark: #211C1E; /* Black 600 */
+            --text-muted: #707070; /* Black 500 */
+            --border-color: #EDEDED; /* Black 300 */
+            --accent: #A08561;
+            --success: #1FC16B;
+            --warning: #FB9237;
+            --danger: #FB3748;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .app-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* --- TOPBAR --- */
+        .topbar {
+            height: 72px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            justify-content: space-between;
+            z-index: 30;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .brand-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* --- MAIN LAYOUT --- */
+        .main-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* --- SIDEBAR LIST --- */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-box {
+            background: var(--primary-light);
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .followup-card {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .followup-card:hover {
+            background: var(--primary-light);
+        }
+
+        .followup-card.active {
+            background: white;
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .card-notes {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* --- DETAIL VIEW --- */
+        .detail-view {
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .detail-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-field {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .form-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        textarea.form-field {
+            min-height: 120px;
+            resize: vertical;
+            grid-column: span 2;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            gap: 20px;
+        }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #0f172a;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.4s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- LOADER --- */
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="brand-name">DELAY FOLLOW UP</div>
+            </div>
+            <button class="btn-primary" style="background: var(--success); display: none;" id="newBtn"
+                onclick="createNewFollowUp()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                New Follow Up
+            </button>
+        </header>
+
+        <main class="main-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" style="color:var(--text-muted)">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" class="search-input" placeholder="Search follow ups..."
+                            oninput="filterList(this.value)">
+                    </div>
+                </div>
+                <div class="list-container" id="followUpList">
+                    <!-- List items here -->
+                </div>
+            </aside>
+
+            <section class="detail-view">
+                <div id="emptyState" class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                        style="opacity:0.3">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <p>Select a follow-up or create a new one to begin.</p>
+                </div>
+                <div id="detailContainer" class="detail-container" style="display:none;">
+                    <div style="margin-bottom: 24px;">
+                        <div id="dispCase"
+                            style="font-size: 0.85rem; color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">
+                            CASE: --</div>
+                        <h1 class="form-title" id="dispStep" style="font-size: 1.8rem; margin-top: 4px;">Step Name</h1>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 32px;">
+                        <label class="form-label">Follow Up Notes</label>
+                        <textarea class="form-field" id="fNotes"
+                            style="min-height: 350px; font-size: 1.1rem; line-height: 1.6; padding: 20px;"
+                            placeholder="Enter follow-up details and clinical updates here..."></textarea>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button class="btn-primary" id="saveBtn" onclick="saveData()"
+                            style="padding: 16px 40px; font-size: 1rem;">
+                            Save Updates
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"><i class="fa-solid fa-check-double"></i> <span id="toastMsg">Saved successfully</span></div>
+
+    <script>
+        const _xrm = window.parent.Xrm;
+        let followUps = [];
+        let cases = [];
+        let steps = [];
+        let selectedId = null;
+
+        async function init() {
+            await Promise.all([fetchFollowUps(), fetchCases(), fetchSteps()]);
+            renderList();
+            populateLookups();
+        }
+
+        async function fetchFollowUps() {
+            if (!_xrm) return;
+            try {
+                // Deep expansion to get Case Step -> Service Step name (dl_Step)
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_delayfollowup", "?$select=dl_delayfollowupid,dl_name,dl_followupnotes,createdon,_dl_case_value,_dl_casestep_value&$expand=dl_Case($select=dl_name),dl_CaseStep($select=dl_name,_dl_step_value,$expand=dl_Step($select=dl_name,dl_stepname))&$orderby=createdon desc");
+                followUps = res.entities;
+            } catch (e) { 
+                console.error("Fetch Error:", e);
+                // Safe Fallback
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_delayfollowup", "?$select=dl_delayfollowupid,dl_name,dl_followupnotes,createdon,_dl_case_value,_dl_casestep_value&$orderby=createdon desc");
+                followUps = res.entities;
+            }
+        }
+
+        async function fetchCases() {
+            if (!_xrm) return;
+            try {
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_case", "?$select=dl_caseid,dl_name&$top=100");
+                cases = res.entities;
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchSteps() {
+            // Steps are handled by the flow automation
+            return;
+        }
+
+        function renderList() {
+            const container = document.getElementById('followUpList');
+            if (!followUps || !followUps.length) { container.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);">No follow ups found.</div>'; return; }
+
+            container.innerHTML = followUps.map(f => {
+                const caseName = f["_dl_case_value@OData.Community.Display.V1.FormattedValue"] || f.dl_Case?.dl_name || 'No Case';
+                const stepObj = f.dl_CaseStep;
+                const stepName = stepObj?.dl_Step?.dl_stepname || stepObj?.dl_Step?.dl_name || f["_dl_casestep_value@OData.Community.Display.V1.FormattedValue"];
+                
+                return `
+                <div class="followup-card ${selectedId === f.dl_delayfollowupid ? 'active' : ''}" onclick="selectFollowUp('${f.dl_delayfollowupid}')">
+                    <div class="card-header">
+                        <div class="card-title">${f.dl_name || 'Follow Up'}</div>
+                        <div class="card-date">${new Date(f.createdon).toLocaleDateString()}</div>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--accent); font-weight: 700; display: flex; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+                        <span><i class="fa-solid fa-folder"></i> ${caseName}</span>
+                        ${stepName ? `<span><i class="fa-solid fa-gears"></i> ${stepName}</span>` : '<span style="color:var(--danger)"><i class="fa-solid fa-flag"></i> CASE-LEVEL DELAY</span>'}
+                    </div>
+                    <div class="card-notes">${f.dl_followupnotes || 'No notes provided...'}</div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function populateLookups() {
+            const caseSel = document.getElementById('fCase');
+            const stepSel = document.getElementById('fStep');
+
+            caseSel.innerHTML = '<option value="">-- Select Case --</option>' + cases.map(c => `<option value="${c.dl_caseid}">${c.dl_name}</option>`).join('');
+            stepSel.innerHTML = '<option value="">-- Select Step --</option>' + steps.map(s => `<option value="${s.dl_casestepid}">${s.dl_name}</option>`).join('');
+        }
+
+        function selectFollowUp(id) {
+            selectedId = id;
+            const f = followUps.find(x => x.dl_delayfollowupid === id);
+
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('detailContainer').style.display = 'block';
+
+            document.getElementById('fNotes').value = f.dl_followupnotes || '';
+
+            const caseName = f["_dl_case_value@OData.Community.Display.V1.FormattedValue"] || f.dl_Case?.dl_name || 'N/A';
+            const stepObj = f.dl_CaseStep;
+            const stepName = stepObj?.dl_Step?.dl_stepname || stepObj?.dl_Step?.dl_name || f["_dl_casestep_value@OData.Community.Display.V1.FormattedValue"];
+
+            document.getElementById('dispCase').innerText = `CASE: ${caseName}`;
+            document.getElementById('dispStep').innerText = stepName || 'CASE-LEVEL DELAY';
+            document.getElementById('dispStep').style.color = stepName ? 'inherit' : 'var(--danger)';
+
+            renderList();
+        }
+
+        function createNewFollowUp() {
+            // Manual creation disabled as flow handles it
+            return;
+        }
+
+        async function saveData() {
+            if (!_xrm) return;
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader"></div> Saving...';
+
+            const payload = {
+                "dl_followupnotes": document.getElementById('fNotes').value
+            };
+
+            try {
+                if (selectedId) {
+                    await _xrm.WebApi.online.updateRecord("dl_delayfollowup", selectedId, payload);
+                    showToast("Notes updated successfully");
+                    await fetchFollowUps();
+                    renderList();
+                }
+            } catch (e) { alert(e.message); }
+            finally {
+                btn.disabled = false;
+                btn.innerText = 'Save Updates';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function filterList(val) {
+            const v = val.toLowerCase();
+            document.querySelectorAll('.followup-card').forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(v) ? 'flex' : 'none';
+            });
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalLab Pro - Production Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #A08561;
+            /* Gold Main */
+            --primary-hover: #2B170C;
+            /* Gold 600 */
+            --primary-light: #F8E5CA;
+            /* Gold 100 */
+            --secondary: #49604C;
+            /* Green Main */
+            --bg-color: #F7F7F7;
+            /* Black 200 */
+            --surface: #ffffff;
+            --text-dark: #211C1E;
+            /* Black 600 */
+            --text-muted: #707070;
+            /* Black 500 */
+            --border-color: #EDEDED;
+            /* Black 300 */
+            --hover-bg: #F7F7F7;
+            /* Black 200 */
+            --success: #1FC16B;
+            --warning: #FB9237;
+            --danger: #FB3748;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT --- */
+        .app-container {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 72px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            justify-content: space-between;
+            z-index: 30;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+        }
+
+        .brand-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 16px;
+            width: 320px;
+            transition: 0.3s;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .search-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.9rem;
+            width: 100%;
+            color: var(--text-dark);
+        }
+
+        /* --- MAIN HUB --- */
+        .main-hub {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            overflow: hidden;
+            min-height: 0;
+            gap: 0;
+        }
+
+        /* --- MASTER LIST --- */
+        .master-list {
+            background: white;
+            border-right: 1px solid var(--border-color);
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            gap: 16px;
+            min-height: 0;
+            scrollbar-width: thin;
+        }
+
+        .case-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            /* Prevents cards from squeezing or overlapping */
+            box-shadow: var(--shadow-sm);
+        }
+
+        .case-header {
+            padding: 14px 18px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .case-card.collapsed .case-content {
+            display: none;
+        }
+
+        .case-card.collapsed .case-header svg {
+            transform: rotate(-90deg);
+        }
+
+        .case-header svg {
+            transition: transform 0.2s;
+        }
+
+        .case-content {
+            display: block;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        /* Subtle scrollbar for individual cases */
+        .case-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .case-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .case-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .case-content::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .step-row {
+            padding: 12px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            display: grid;
+            grid-template-columns: 24px 1fr auto;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+        }
+
+        .step-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .step-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .step-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-status-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        /* --- DETAIL VIEW --- */
+        .detail-view {
+            background: var(--bg-color);
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .detail-container {
+            width: 100%;
+            max-width: 800px;
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .detail-container.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .form-header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .form-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-field {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            width: 100%;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-field:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .lookup-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(15, 118, 110, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #0f172a;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            background: var(--success);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .delay-banner {
+            background: #fff1f2;
+            border: 1px solid #fecaca;
+            color: var(--danger);
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+        }
+
+        /* --- EMPTY STATE --- */
+        .empty-hub {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+
+        .empty-hub h3 {
+            color: var(--text-dark);
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 500px;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cat-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .pill {
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .reason-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .reason-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .reason-item.selected {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .back-to-list-btn {
+            display: none;
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: fit-content;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 900px) {
+            .topbar {
+                padding: 0 16px !important;
+                flex-direction: column !important;
+                height: auto !important;
+                align-items: stretch !important;
+                gap: 12px;
+                padding-top: 12px !important;
+                padding-bottom: 12px !important;
+            }
+            .search-container {
+                width: 100% !important;
+            }
+            .topbar > div[style*="width: 150px"] {
+                display: none !important;
+            }
+            .main-hub {
+                grid-template-columns: 1fr !important;
+            }
+            .detail-view {
+                display: none !important;
+            }
+            .mobile-detail-active .master-list {
+                display: none !important;
+            }
+            .mobile-detail-active .detail-view {
+                display: flex !important;
+                flex-direction: column !important;
+                padding: 16px !important;
+                overflow-y: auto !important;
+                height: 100% !important;
+                justify-content: flex-start !important;
+            }
+            .back-to-list-btn {
+                display: flex;
+            }
+            .detail-card {
+                padding: 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .section-grid {
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+                padding: 16px !important;
+            }
+            .form-header {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 12px;
+            }
+            .form-badge {
+                align-self: flex-start !important;
+            }
+        }
+        @media (max-width: 576px) {
+            .modal-card {
+                width: 92% !important;
+                padding: 20px !important;
+                border-radius: 16px !important;
+            }
+            .modal-card h2 {
+                font-size: 1.25rem !important;
+            }
+            .modal-overlay.active {
+                align-items: center !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="topbar">
+            <div class="brand-section">
+                <div class="brand-icon"><i class="fa-solid fa-tooth"></i></div>
+                <div class="brand-name">Production Hub</div>
+            </div>
+            <div class="search-container">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" class="search-input" placeholder="Search cases or production steps..."
+                    oninput="filterList(this.value)">
+            </div>
+            <div style="width: 150px;"></div> <!-- Spacer -->
+        </header>
+
+        <main class="main-hub">
+            <!-- Sidebar: Case List -->
+            <section class="master-list" id="masterList">
+                <div class="empty-hub">Loading records...</div>
+            </section>
+
+            <!-- Detail View -->
+            <section class="detail-view">
+                <button class="back-to-list-btn" onclick="goBackToList()"><i class="fa-solid fa-arrow-left"></i> Back to List</button>
+                <div id="emptyView" class="empty-hub">
+                    <div style="font-size: 4rem; opacity: 0.2;"><i class="fa-solid fa-inbox"></i></div>
+                    <h3>Select a Step</h3>
+                    <p>Choose a production step from the list to view its details and manage clinical progress.</p>
+                </div>
+
+                <div class="detail-container" id="detailContainer">
+                    <!-- Form Rendered via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"><i class="fa-solid fa-check"></i></div>
+        <div id="toastMsg" style="font-weight: 600; font-size: 0.9rem;">Changes saved successfully</div>
+    </div>
+
+    <!-- DELAY MODAL -->
+    <div class="modal-overlay" id="delayModal">
+        <div class="modal-card">
+            <h2 style="font-weight: 800; letter-spacing: -0.5px;">Flag Delay</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; margin-bottom: 20px;">Select a
+                category and reason to identify the bottleneck.</p>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="form-label">Delay Category</label>
+                <select class="form-field" id="delayCatSelect" onchange="filterReasons(this.value)">
+                    <option value="">-- Select Category --</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="form-label">Specific Reason</label>
+                <select class="form-field" id="delayReasonSelect" disabled onchange="selectReason(this.value)">
+                    <option value="">-- Select Reason --</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label class="form-label">New Due Date <span style="color:var(--text-muted); font-weight:500; font-size:0.68rem; text-transform:none; letter-spacing:0;">(updates the case delivery date)</span></label>
+                <input type="datetime-local" class="form-field" id="delayNewDueDate" style="font-size:0.9rem;">
+            </div>
+
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end; gap: 12px;">
+                <button class="pill" style="border: none;" onclick="closeDelayModal()">Cancel</button>
+                <button class="btn-primary" id="confirmDelayBtn" disabled onclick="applyDelay()">Confirm Flag</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECTION REASON MODAL -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal-card" style="width: 480px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                <div style="background:#fff1f2; border-radius:10px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fa-solid fa-circle-xmark" style="color:#fb3748; font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <h2 style="font-weight: 800; letter-spacing: -0.5px; font-size:1.2rem;">Reject Case</h2>
+                    <p id="rejectModalSubtitle" style="color: var(--text-muted); font-size: 0.85rem;">Enter a reason for rejecting this case.</p>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px;">
+                <label class="form-label">Rejection Reason <span style="color:var(--danger);">*</span></label>
+                <textarea id="rejectionReasonInput" class="form-field" rows="4"
+                    placeholder="Describe why this case is being rejected..."
+                    oninput="document.getElementById('confirmRejectBtn').disabled = this.value.trim().length === 0;"
+                    style="resize:vertical;"></textarea>
+            </div>
+
+            <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                <button class="pill" style="border: 1px solid var(--border-color);" onclick="closeRejectModal()">Cancel</button>
+                <button class="btn-primary" id="confirmRejectBtn" disabled onclick="submitRejection()"
+                    style="background:var(--danger); box-shadow:0 4px 14px rgba(251,55,72,0.35);">
+                    <i class="fa-solid fa-circle-xmark"></i> Confirm Rejection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const _xrm = (typeof Xrm !== "undefined") ? Xrm : (typeof parent !== "undefined" && typeof parent.Xrm !== "undefined" ? parent.Xrm : null);
+
+        let technicians = [];
+        let casesData = [];
+        let selectedStep = null;
+        let delayReasons = [];
+        let currentDelayId = null;
+        let currentDelayCaseId = null;
+        let rejectedCaseStatusValue = 121840005; // Fallback to 121840005 (Rejected) from your environment
+
+        // Fetch Technicians (Custom Table dl_technician)
+        async function loadTechnicians() {
+            if (!_xrm || !_xrm.WebApi) return;
+            try {
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_technician", "?$select=dl_technicianid,dl_name&$orderby=dl_name asc");
+                technicians = res.entities.map(t => ({ id: t.dl_technicianid, name: t.dl_name }));
+                if (selectedStep) renderDetail();
+            } catch (e) { console.error("Tech Load Error", e); }
+        }
+
+        // Fetch Case Steps
+        async function fetchSteps() {
+            if (!_xrm || !_xrm.WebApi) return;
+            try {
+                // Expanded query for case details + Nested Expansion for Patient Names (using semicolon syntax)
+                const query = "?$select=dl_casestepid,dl_name,dl_stepstatus,dl_startedat,dl_finishedat,dl_delayflag,dl_tatflag,dl_delayjustification,_dl_case_value,_dl_step_value,_dl_assignedtechnician_value,_dl_delayreason_value&$expand=dl_Case($select=dl_name,dl_deliverydate,dl_status,dl_tooth21,_dl_patientname_value,_dl_patientksa_value,_dl_doctor_value,_dl_services_value,_dl_subspeciality_value;$expand=dl_PatientName($select=opd_patientname),dl_PatientKSA($select=opd_patientname),dl_Doctor($select=fullname)),dl_Step($select=dl_name,dl_stepname,dl_sequencenumber),dl_DelayReason($select=dl_reason)&$orderby=createdon desc";
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_casestep", query);
+
+                const groups = {};
+                res.entities.forEach(s => {
+                    const cId = s._dl_case_value;
+                    const cData = s.dl_Case || {};
+
+                    if (!groups[cId]) {
+                        // Patient Name Resolution
+                        let pName = "N/A";
+                        const patient = cData.dl_PatientName || cData.dl_PatientKSA;
+                        if (patient) pName = patient.opd_patientname || "N/A";
+                        else {
+                            pName = cData["_dl_patientname_value@OData.Community.Display.V1.FormattedValue"] || 
+                                    cData["_dl_patientksa_value@OData.Community.Display.V1.FormattedValue"] || "N/A";
+                        }
+
+                        groups[cId] = {
+                            id: cId,
+                            name: cData.dl_name || "N/A",
+                            patient: pName,
+                            doctor: cData.dl_Doctor?.fullname || cData["_dl_doctor_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                            service: cData["_dl_services_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                            subSpeciality: cData["_dl_subspeciality_value@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                            delivery: cData.dl_deliverydate ? new Date(cData.dl_deliverydate).toLocaleDateString() : "N/A",
+                            deliveryRaw: cData.dl_deliverydate || null,
+                            status: cData["dl_status@OData.Community.Display.V1.FormattedValue"] || "New",
+                            teeth: cData["dl_tooth21@OData.Community.Display.V1.FormattedValue"] || "N/A",
+                            steps: []
+                        };
+                    }
+
+                    groups[cId].steps.push({
+                        id: s.dl_casestepid,
+                        name: s.dl_Step?.dl_stepname || s.dl_Step?.dl_name || s.dl_name,
+                        seq: s.dl_Step?.dl_sequencenumber || 0,
+                        status: s["dl_stepstatus@OData.Community.Display.V1.FormattedValue"] || "New",
+                        statusCode: s.dl_stepstatus,
+                        techId: s._dl_assignedtechnician_value,
+                        techName: s["_dl_assignedtechnician_value@OData.Community.Display.V1.FormattedValue"],
+                        start: s.dl_startedat ? s.dl_startedat.substring(0, 16) : "",
+                        finish: s.dl_finishedat ? s.dl_finishedat.substring(0, 16) : "",
+                        delay: s.dl_delayflag,
+                        tatFlag: !!s.dl_tatflag,
+                        justification: s.dl_delayjustification || "",
+                        delayReason: (s.dl_DelayReason && s.dl_DelayReason.dl_reason) || s["_dl_delayreason_value@OData.Community.Display.V1.FormattedValue"] || s.dl_delayjustification || ""
+                    });
+                });
+
+                casesData = Object.values(groups)
+                    .filter(g => g.status.toLowerCase() !== 'rejected')
+                    .map(g => {
+                        g.steps.sort((a, b) => a.seq - b.seq);
+                        return g;
+                    });
+                renderMasterList();
+            } catch (e) { console.error("Fetch Error", e); }
+        }
+
+        let collapsedCases = new Set();
+
+        function renderMasterList() {
+            const container = document.getElementById('masterList');
+            if (!casesData.length) { container.innerHTML = '<div class="empty-hub">No active steps found.</div>'; return; }
+
+            container.innerHTML = casesData.map(c => {
+                const isCollapsed = collapsedCases.has(c.id);
+                return `
+                <div class="case-card ${isCollapsed ? 'collapsed' : ''}" id="case-${c.id}">
+                    <div class="case-header" onclick="toggleCase('${c.id}')">
+                        <div class="case-title" style="font-size: 0.88rem; font-weight: 700; color: var(--primary); display: flex; flex-direction: column; gap: 2px;">
+                            <span><i class="fa-solid fa-folder"></i> Case: ${c.name}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-user"></i> ${c.patient}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <button class="pill" style="border: 1px solid #fecaca; background: #fff5f5; color: #f03e3e; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: 0.2s;" onclick="event.stopPropagation(); rejectCase('${c.id}', '${c.name.replace(/'/g, "\\'")}')">
+                                Reject
+                            </button>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+                    <div class="case-content">
+                ${c.steps.map(s => {
+                    let statusText = s.status;
+                    const isDelayed = s.delay || s.statusCode == 121840002;
+                    const isExceeding = !!s.tatFlag;
+                    const hasReason = (s.justification && s.justification.trim() !== '') || (s.delayReason && s.delayReason.trim() !== '');
+
+                    // Workflow Priority:
+                    // 1. If it's officially Delayed AND has a Reason -> Show Delayed (and the reason)
+                    // 2. If it's Exceeding Benchmark -> Show Exceeding Benchmark (Coordinator MUST see this first)
+                    // 3. Otherwise show standard status (In Progress, Done, etc.)
+                    
+                    let statusLabel = s.status;
+                    if (isDelayed && hasReason) {
+                        statusLabel = "Delayed";
+                    } else if (isExceeding) {
+                        statusLabel = "Exceeding Benchmark";
+                    } else if (isDelayed) {
+                        statusLabel = "Delayed";
+                    }
+
+                    const reasonLabel = isDelayed && hasReason ? (s.delayReason || s.justification) : '';
+
+                    const subNote = isDelayed && hasReason ? (s.delayReason || s.justification) : '';
+
+                    return `
+                            <div class="step-row ${selectedStep?.id === s.id ? 'active' : ''}" onclick="event.stopPropagation(); selectStep('${c.id}', '${s.id}')">
+                                <div class="step-num" style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted);">${s.seq}</div>
+                                <div class="step-info">
+                                    <div class="step-name">${s.name}</div>
+                                    <div class="step-meta" style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span><i class="fa-solid fa-user-gear"></i> ${s.techName || 'Unassigned'}</span>
+                                        ${isExceeding ? '<span style="color:var(--danger); font-weight:700; font-size: 0.65rem;"><i class="fa-solid fa-triangle-exclamation"></i> Exceeding Benchmark</span>' : ''}
+                                        ${isDelayed ? `<span style="color:var(--danger); font-weight:700; font-size: 0.65rem;"><i class="fa-solid fa-flag"></i> ${hasReason ? 'Delayed: ' + reasonLabel : 'Delayed'}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="step-status-cell">
+                                    <div class="badge-mini" style="font-size:0.65rem; padding:2px 8px; border-radius:10px; background:${getStatusColor(statusLabel)}; color:white; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis;" title="${statusLabel}${reasonLabel ? ': ' + reasonLabel : ''}">
+                                        ${statusLabel}
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                }).join('')}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCase(id) {
+            const isCollapsed = collapsedCases.has(id);
+            // Strict Accordion: Close all others first
+            collapsedCases.clear();
+            casesData.forEach(c => collapsedCases.add(c.id));
+
+            // Toggle only the clicked case
+            if (isCollapsed) {
+                collapsedCases.delete(id);
+            }
+            renderMasterList();
+        }
+
+        // Initially collapse all cases
+        function initCollapseState() {
+            casesData.forEach(c => collapsedCases.add(c.id));
+            renderMasterList();
+        }
+
+        function selectStep(cId, sId) {
+            const caseObj = casesData.find(c => c.id === cId);
+            selectedStep = {
+                ...caseObj.steps.find(s => s.id === sId),
+                caseId: cId,
+                caseName: caseObj.name,
+                caseDetails: {
+                    patient: caseObj.patient,
+                    doctor: caseObj.doctor,
+                    service: caseObj.service,
+                    subSpeciality: caseObj.subSpeciality,
+                    delivery: caseObj.delivery,
+                    deliveryRaw: caseObj.deliveryRaw || null,
+                    status: caseObj.status,
+                    teeth: caseObj.teeth
+                }
+            };
+
+            document.getElementById('emptyView').style.display = 'none';
+            document.getElementById('detailContainer').classList.add('active');
+            document.querySelector('.app-container').classList.add('mobile-detail-active');
+
+            renderMasterList();
+            renderDetail();
+        }
+
+        function goBackToList() {
+            document.querySelector('.app-container').classList.remove('mobile-detail-active');
+            selectedStep = null;
+            document.getElementById('emptyView').style.display = 'flex';
+            document.getElementById('detailContainer').classList.remove('active');
+            renderMasterList();
+        }
+
+        function renderDetail() {
+            const container = document.getElementById('detailContainer');
+            const isDelayed = selectedStep.delay || selectedStep.statusCode == 121840002;
+            const isExceeding = !!selectedStep.tatFlag;
+            const hasReason = (selectedStep.justification && selectedStep.justification.trim() !== '') || (selectedStep.delayReason && selectedStep.delayReason.trim() !== '');
+
+            let currentStatusText = selectedStep.status;
+            if (isDelayed && hasReason) {
+                currentStatusText = "Delayed";
+            } else if (isExceeding) {
+                currentStatusText = "Exceeding Benchmark";
+            } else if (isDelayed) {
+                currentStatusText = "Delayed";
+            }
+
+            container.innerHTML = `
+                <div class="detail-card">
+                    ${isExceeding ? `
+                        <div class="delay-banner" style="background: #fff1f2; border-color: #fecaca; color: #fb3748; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span><i class="fa-solid fa-triangle-exclamation"></i> <strong>TAT BREACH:</strong> Step is exceeding benchmark.</span>
+                            ${!isDelayed ? `<button class="pill" style="background: #fb3748; color: white; border: none; font-weight: 700;" onclick="openDelayModal('${selectedStep.id}')">Enter Delay Reason</button>` : ''}
+                        </div>
+                    ` : ''}
+
+                    ${isDelayed ? `
+                        <div class="delay-banner" style="margin-bottom: 8px;">
+                            <span><i class="fa-solid fa-flag"></i> ${hasReason ? 'DELAYED: ' + (selectedStep.delayReason || selectedStep.justification) : 'Marked as Delayed (Pending Reason)'}</span>
+                            <button class="pill" style="background:white; color:var(--danger);" onclick="openDelayModal('${selectedStep.id}')">${hasReason ? 'Modify Reason' : 'Select Reason'}</button>
+                        </div>
+                    ` : ''}
+
+                    <div class="form-header">
+                        <div>
+                            <h1 style="font-size: 1.8rem; font-weight: 800; letter-spacing:-1px;">${selectedStep.name}</h1>
+                            <p style="color: var(--text-muted); font-weight: 500;">Clinical Production Step</p>
+                        </div>
+                        <div class="form-badge" style="background: ${getStatusColor(currentStatusText)}; color: white;">
+                            ${currentStatusText}
+                        </div>
+                    </div>
+
+                    <div class="section-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 24px; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div class="form-group">
+                            <label class="form-label">Patient</label>
+                            <div style="font-weight: 700; color: var(--text-dark);"><i class="fa-solid fa-user"></i> ${selectedStep.caseDetails.patient}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Service</label>
+                            <div style="font-weight: 700; color: var(--text-dark);"><i class="fa-solid fa-wrench"></i> ${selectedStep.caseDetails.service}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Teeth</label>
+                            <div style="font-weight: 700; color: var(--primary);"><i class="fa-solid fa-tooth"></i> ${selectedStep.caseDetails.teeth}</div>
+                        </div>
+                        <div class="form-group" style="margin-top:10px;">
+                            <label class="form-label">Doctor</label>
+                            <div style="font-size: 0.85rem;"><i class="fa-solid fa-user-doctor"></i> ${selectedStep.caseDetails.doctor}</div>
+                        </div>
+                        <div class="form-group" style="margin-top:10px;">
+                            <label class="form-label">Speciality</label>
+                            <div style="font-size: 0.85rem;"><i class="fa-solid fa-hospital"></i> ${selectedStep.caseDetails.subSpeciality}</div>
+                        </div>
+                        <div class="form-group" style="margin-top:10px;">
+                            <label class="form-label">Due Date</label>
+                            <div style="font-size: 0.85rem; color: var(--danger); font-weight: 600;"><i class="fa-solid fa-calendar-days"></i> ${selectedStep.caseDetails.delivery}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin-bottom: 16px; font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Step Progress</div>
+                    <div class="section-grid">
+                        <div class="form-group">
+                            <label class="form-label">Parent Case</label>
+                            <div class="lookup-display"><i class="fa-solid fa-folder"></i> ${selectedStep.caseName}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sequence ID</label>
+                            <div class="lookup-display"># ${selectedStep.seq}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-grid">
+                        <div class="form-group">
+                            <label class="form-label">Assigned Technician</label>
+                            <select class="form-field" id="fTech">
+                                <option value="">-- Choose Lab Tech --</option>
+                                ${technicians.map(t => `<option value="${t.id}" ${selectedStep.techId == t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Production Status</label>
+                            <select class="form-field" id="fStatus" onchange="handleStatusChange(this.value)">
+                                <option value="121840000" ${selectedStep.statusCode == 121840000 ? 'selected' : ''}>Not Started</option>
+                                <option value="121840001" ${selectedStep.statusCode == 121840001 ? 'selected' : ''}>In Progress</option>
+                                <option value="121840002" ${selectedStep.statusCode == 121840002 ? 'selected' : ''}>Delayed</option>
+                                <option value="121840003" ${selectedStep.statusCode == 121840003 ? 'selected' : ''}>Done</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="section-grid">
+                        <div class="form-group">
+                            <label class="form-label">Started At</label>
+                            <input type="datetime-local" class="form-field" id="fStart" value="${selectedStep.start}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Completed At</label>
+                             <input type="datetime-local" class="form-field" id="fFinish" value="${selectedStep.finish}" onchange="validateFinishDate()">
+                        </div>
+                    </div>
+
+                    ${isDelayed ? `
+                    <div class="form-group" style="margin-bottom:24px;">
+                        <label class="form-label">Delay Justification</label>
+                        <textarea id="fJustification" class="form-field" rows="3" placeholder="Enter details about why this step is delayed...">${selectedStep.justification}</textarea>
+                    </div>
+                    ` : ''}
+
+                    <div class="form-group" style="margin-bottom:32px;">
+                        <label class="form-label">Active Delay Flag</label>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn-primary" style="flex:1; background:${isDelayed ? 'var(--danger)' : '#f1f5f9'}; color:${isDelayed ? 'white' : 'var(--text-dark)'}; border:1px solid ${isDelayed ? 'var(--danger)' : 'var(--border-color)'}; box-shadow:none; justify-content:center;" onclick="openDelayModal('${selectedStep.id}')">
+                                ${isDelayed ? '🚩 Update Delay Reason' : '🏁 Flag as Delayed'}
+                            </button>
+                            ${isDelayed ? `<button class="pill" style="border:1px solid var(--border-color);" onclick="clearDelay('${selectedStep.id}')">Clear Delay</button>` : ''}
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 30px; gap: 12px;">
+                        <button class="pill" style="border: 1px solid var(--border-color); background: #fef2f2; color: #b91c1c; font-weight: 700; display: flex; align-items: center; gap: 8px;" onclick="rejectCase('${selectedStep.caseId}', '${selectedStep.caseName.replace(/'/g, "\\'")}')">
+                            <i class="fa-solid fa-circle-xmark"></i> Reject Case
+                        </button>
+                        <button class="btn-primary" id="saveBtn" onclick="saveData()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save Clinical Changes
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleStatusChange(val) {
+            // Status Done = 121840003
+            if (val === "121840003") {
+                const finishInput = document.getElementById('fFinish');
+                if (finishInput && !finishInput.value) {
+                    const now = new Date();
+                    const offset = now.getTimezoneOffset() * 60000;
+                    const localISO = new Date(now - offset).toISOString().slice(0, 16);
+                    finishInput.value = localISO;
+                }
+            }
+        }
+
+        function validateFinishDate() {
+            const startInput = document.getElementById('fStart');
+            const finishInput = document.getElementById('fFinish');
+            if (!startInput || !finishInput || !startInput.value || !finishInput.value) return;
+            if (new Date(finishInput.value) < new Date(startInput.value)) {
+                finishInput.style.borderColor = '#ef4444';
+                finishInput.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.2)';
+                showToast('⚠ Completed At cannot be before Started At.');
+                finishInput.value = '';
+                setTimeout(() => {
+                    finishInput.style.borderColor = '';
+                    finishInput.style.boxShadow = '';
+                }, 2000);
+            }
+        }
+
+        async function saveData() {
+            if (!_xrm?.WebApi) return;
+
+            // Validate: finish date must not be before start date
+            const startVal = document.getElementById('fStart')?.value;
+            const finishVal = document.getElementById('fFinish')?.value;
+            if (startVal && finishVal && new Date(finishVal) < new Date(startVal)) {
+                showToast('⚠ Completed At cannot be before Started At. Please fix before saving.');
+                const finishInput = document.getElementById('fFinish');
+                finishInput.style.borderColor = '#ef4444';
+                finishInput.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.2)';
+                setTimeout(() => { finishInput.style.borderColor = ''; finishInput.style.boxShadow = ''; }, 3000);
+                return;
+            }
+
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.innerText = 'Syncing...';
+
+            const payload = {
+                "dl_stepstatus": parseInt(document.getElementById('fStatus').value),
+                "dl_startedat": document.getElementById('fStart').value ? new Date(document.getElementById('fStart').value).toISOString() : null,
+                "dl_finishedat": document.getElementById('fFinish').value ? new Date(document.getElementById('fFinish').value).toISOString() : null,
+                "dl_delayjustification": document.getElementById('fJustification')?.value?.trim() || ""
+            };
+
+            const techId = document.getElementById('fTech').value;
+            if (techId) payload["dl_AssignedTechnician@odata.bind"] = `/dl_technicians(${techId})`;
+
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_casestep", selectedStep.id, payload);
+                
+                // Automatically mark Case Request as Completed if all steps are Done
+                const newStatus = parseInt(document.getElementById('fStatus').value);
+                const caseObj = casesData.find(c => c.steps.some(s => s.id === selectedStep.id));
+                if (newStatus === 121840003 && caseObj) {
+                    const allOthersDone = caseObj.steps.every(s => s.id === selectedStep.id || s.statusCode === 121840003);
+                    if (allOthersDone) {
+                        await _xrm.WebApi.online.updateRecord("dl_caserequest", caseObj.id, {
+                            "dl_status": 121840005
+                        });
+                        showToast("Case Completed! All steps are Done.");
+                    } else {
+                        showToast("Production changes saved successfully");
+                    }
+                } else {
+                    showToast("Production changes saved successfully");
+                }
+                fetchSteps();
+            } catch (e) { alert("Save Error: " + e.message); }
+            finally { btn.disabled = false; btn.innerText = 'Save Clinical Changes'; }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // Delay Logic
+        async function loadDelayOptions() {
+            if (!_xrm?.WebApi) return;
+            const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_delayreason", "?$select=dl_delayreasonid,dl_reason,dl_reasoncategory");
+            delayReasons = res.entities;
+        }
+
+        function openDelayModal(id) {
+            currentDelayId = id;
+            currentDelayCaseId = selectedStep ? selectedStep.caseId : null;
+            selectedReason = null;
+            document.getElementById('delayModal').classList.add('active');
+
+            const catSelect = document.getElementById('delayCatSelect');
+            const reasonSelect = document.getElementById('delayReasonSelect');
+            const confirmBtn = document.getElementById('confirmDelayBtn');
+
+            // Reset fields
+            catSelect.value = "";
+            reasonSelect.innerHTML = '<option value="">-- Select Reason --</option>';
+            reasonSelect.disabled = true;
+            confirmBtn.disabled = true;
+
+            const cats = [...new Set(delayReasons.map(r => r.dl_reasoncategory))].sort();
+            catSelect.innerHTML = '<option value="">-- Select Category --</option>' +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            // Pre-fill New Due Date with the current delivery date of the case
+            const dueDateInput = document.getElementById('delayNewDueDate');
+            const rawDelivery = selectedStep && selectedStep.caseDetails && selectedStep.caseDetails.deliveryRaw;
+            if (rawDelivery) {
+                const d = new Date(rawDelivery);
+                const offset = d.getTimezoneOffset() * 60000;
+                dueDateInput.value = new Date(d - offset).toISOString().slice(0, 16);
+            } else {
+                dueDateInput.value = '';
+            }
+
+            // Pre-select the existing delay reason if the step already has one
+            const existingReasonText = selectedStep && (selectedStep.delayReason || selectedStep.justification);
+            if (existingReasonText) {
+                const matchedReason = delayReasons.find(r => r.dl_reason === existingReasonText || r.dl_reason === selectedStep.delayReason);
+                if (matchedReason) {
+                    catSelect.value = matchedReason.dl_reasoncategory;
+                    // Build the reasons for this category
+                    const filtered = delayReasons.filter(r => r.dl_reasoncategory === matchedReason.dl_reasoncategory).sort((a, b) => a.dl_reason.localeCompare(b.dl_reason));
+                    reasonSelect.innerHTML = '<option value="">-- Select Reason --</option>' +
+                        filtered.map(r => `<option value="${r.dl_delayreasonid}" ${r.dl_delayreasonid === matchedReason.dl_delayreasonid ? 'selected' : ''}>${r.dl_reason}</option>`).join('');
+                    reasonSelect.disabled = false;
+                    selectedReason = matchedReason.dl_delayreasonid;
+                    confirmBtn.disabled = false;
+                }
+            }
+        }
+
+        function filterReasons(cat) {
+            const reasonSelect = document.getElementById('delayReasonSelect');
+            const confirmBtn = document.getElementById('confirmDelayBtn');
+
+            if (!cat) {
+                reasonSelect.innerHTML = '<option value="">-- Select Reason --</option>';
+                reasonSelect.disabled = true;
+                confirmBtn.disabled = true;
+                return;
+            }
+
+            const filtered = delayReasons.filter(r => r.dl_reasoncategory === cat).sort((a, b) => a.dl_reason.localeCompare(b.dl_reason));
+            reasonSelect.innerHTML = '<option value="">-- Select Reason --</option>' +
+                filtered.map(r => `<option value="${r.dl_delayreasonid}">${r.dl_reason}</option>`).join('');
+
+            reasonSelect.disabled = false;
+            confirmBtn.disabled = true;
+        }
+
+        let selectedReason = null;
+        function selectReason(id) {
+            selectedReason = id;
+            document.getElementById('confirmDelayBtn').disabled = !id;
+        }
+
+        async function applyDelay() {
+            if (!_xrm?.WebApi) return;
+            const payload = {
+                "dl_delayflag": true,
+                "dl_stepstatus": 121840002,
+                "dl_DelayReason@odata.bind": `/dl_delayreasons(${selectedReason})`
+            };
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_casestep", currentDelayId, payload);
+
+                // Save updated due date to the Case Request if provided
+                const newDueDateVal = document.getElementById('delayNewDueDate').value;
+                if (newDueDateVal && currentDelayCaseId) {
+                    await _xrm.WebApi.online.updateRecord("dl_caserequest", currentDelayCaseId, {
+                        "dl_deliverydate": new Date(newDueDateVal).toISOString()
+                    });
+                }
+
+                closeDelayModal();
+                showToast(newDueDateVal ? "Delay flag applied and due date updated." : "Delay flag applied successfully.");
+                fetchSteps().then(() => {
+                    const caseObj = casesData.find(c => c.steps.some(s => s.id === currentDelayId));
+                    if (caseObj) {
+                        selectedStep = {
+                            ...caseObj.steps.find(s => s.id === currentDelayId),
+                            caseId: caseObj.id,
+                            caseName: caseObj.name,
+                            caseDetails: {
+                                patient: caseObj.patient,
+                                doctor: caseObj.doctor,
+                                service: caseObj.service,
+                                subSpeciality: caseObj.subSpeciality,
+                                delivery: caseObj.delivery,
+                                deliveryRaw: caseObj.deliveryRaw,
+                                status: caseObj.status,
+                                teeth: caseObj.teeth
+                            }
+                        };
+                        renderDetail();
+                    }
+                });
+            } catch (e) { alert(e.message); }
+        }
+
+        async function clearDelay(id) {
+            if (!_xrm?.WebApi) return;
+            const payload = { "dl_delayflag": false, "dl_stepstatus": 121840001 }; // Back to In Progress
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_casestep", id, payload);
+                showToast("Delay cleared. Step is back in production.");
+                fetchSteps().then(() => {
+                    const caseObj = casesData.find(c => c.steps.some(s => s.id === id));
+                    selectedStep = { ...caseObj.steps.find(s => s.id === id), caseName: caseObj.name };
+                    renderDetail();
+                });
+            } catch (e) { alert(e.message); }
+        }
+
+        function closeDelayModal() { document.getElementById('delayModal').classList.remove('active'); }
+        function getStatusColor(s) {
+            if (s.includes('Done') || s.includes('Completed')) return 'var(--success)';
+            if (s.includes('Progress') || s.includes('In')) return 'var(--warning)';
+            if (s.includes('Delayed') || s.includes('Benchmark')) return 'var(--danger)';
+            return 'var(--text-muted)';
+        }
+
+        function filterList(val) {
+            const v = val.toLowerCase();
+            document.querySelectorAll('.case-card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(v) ? 'block' : 'none';
+            });
+        }
+
+        async function loadStatusMetadata() {
+            if (!_xrm || !_xrm.Utility || !_xrm.Utility.getEntityMetadata) {
+                rejectedCaseStatusValue = 121840006; // Mock mode value
+                return;
+            }
+            try {
+                const metadata = await _xrm.Utility.getEntityMetadata("dl_caserequest", ["dl_status"]);
+                let attr = null;
+                if (metadata.Attributes && typeof metadata.Attributes.get === "function") {
+                    attr = metadata.Attributes.get("dl_status");
+                } else if (metadata.Attributes) {
+                    attr = metadata.Attributes["dl_status"];
+                }
+                
+                let options = [];
+                if (attr) {
+                    if (Array.isArray(attr.OptionSet)) {
+                        options = attr.OptionSet;
+                    } else if (attr.OptionSet && Array.isArray(attr.OptionSet.Options)) {
+                        options = attr.OptionSet.Options;
+                    }
+                }
+                
+                const rejectOpt = options.find(opt => {
+                    const label = opt.Label !== undefined ? (opt.Label.UserLocalizedLabel ? opt.Label.UserLocalizedLabel.Label : opt.Label) : (opt.Text !== undefined ? opt.Text : opt.text);
+                    return label && label.toString().toLowerCase() === "rejected";
+                });
+                
+                if (rejectOpt) {
+                    rejectedCaseStatusValue = rejectOpt.Value !== undefined ? rejectOpt.Value : rejectOpt.value;
+                    console.log("Found Rejected status value in CaseStepsWeb: " + rejectedCaseStatusValue);
+                } else {
+                    console.warn("Could not find 'Rejected' status option in metadata.");
+                }
+            } catch (e) {
+                console.warn("Could not load status metadata in CaseStepsWeb", e);
+            }
+        }
+
+        let _rejectCaseId = null;
+        let _rejectCaseName = null;
+
+        function rejectCase(caseId, caseName) {
+            if (!caseId) {
+                alert("Error: No Case ID linked to this step.");
+                return;
+            }
+            _rejectCaseId = caseId;
+            _rejectCaseName = caseName;
+
+            // Reset modal
+            const input = document.getElementById('rejectionReasonInput');
+            input.value = '';
+            document.getElementById('confirmRejectBtn').disabled = true;
+            document.getElementById('rejectModalSubtitle').innerText = `Rejecting: ${caseName || 'this case'}`;
+
+            document.getElementById('rejectModal').classList.add('active');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('active');
+            _rejectCaseId = null;
+            _rejectCaseName = null;
+        }
+
+        async function submitRejection() {
+            const reason = document.getElementById('rejectionReasonInput').value.trim();
+            if (!reason) return;
+
+            const caseId = _rejectCaseId;
+            const caseName = _rejectCaseName;
+            const targetStatusVal = rejectedCaseStatusValue !== null ? rejectedCaseStatusValue : 121840005;
+
+            closeRejectModal();
+
+            if (!_xrm || !_xrm.WebApi) {
+                // Mock mode
+                const caseObj = casesData.find(c => c.id === caseId);
+                if (caseObj) caseObj.status = "Rejected";
+                if (selectedStep && selectedStep.caseId === caseId) selectedStep.caseDetails.status = "Rejected";
+                renderMasterList();
+                renderDetail();
+                showToast(`Mock: Case "${caseName}" rejected. Reason saved.`);
+                return;
+            }
+
+            try {
+                await _xrm.WebApi.online.updateRecord("dl_caserequest", caseId, {
+                    "dl_status": targetStatusVal,
+                    "dl_rejectionreason": reason
+                });
+                showToast("Case rejected and reason saved successfully.");
+                await fetchSteps();
+
+                // Keep the same step selected but with updated data
+                if (selectedStep) {
+                    const caseObj = casesData.find(c => c.id === caseId);
+                    if (caseObj) {
+                        const stepObj = caseObj.steps.find(s => s.id === selectedStep.id);
+                        if (stepObj) selectStep(caseId, stepObj.id);
+                    }
+                }
+            } catch (e) {
+                console.error("Reject case failed", e);
+                alert("Error rejecting case: " + e.message);
+            }
+        }
+
+        // Init
+        fetchSteps().then(() => {
+            initCollapseState();
+        });
+        loadTechnicians();
+        loadDelayOptions();
+        loadStatusMetadata();
+    </script>
+</body>
+
+</html>

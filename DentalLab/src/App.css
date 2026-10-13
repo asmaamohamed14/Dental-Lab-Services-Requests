@@ -1,0 +1,182 @@
+.dl-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ---------- sidebar (spec §3.3) ---------- */
+.dl-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--grad-sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 18px;
+  z-index: 5;
+}
+
+.dl-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dl-sidebar-brand .dl-brand-name { color: #fff; font-size: 14px; }
+.dl-sidebar-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--sidebar-label);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-top: 3px;
+}
+
+.dl-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dl-nav::before {
+  content: 'Navigation';
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--sidebar-label);
+  padding: 0 12px 8px;
+}
+.dl-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-sm);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s var(--ds-ease), color 0.16s var(--ds-ease);
+}
+.dl-nav-item i {
+  width: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.dl-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.dl-nav-item.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-text-active);
+  font-weight: 700;
+}
+.dl-nav-item.active i { opacity: 1; color: var(--gold-light); }
+.dl-nav-item-pulse {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+}
+
+/* Pulse's default overlay z-index (--psn-z: 40) sits below this app's own
+   fixed mobile tab bar (z-index: 50, see the 640px breakpoint below) —
+   raise it above everything the app itself uses. */
+:root { --psn-z: 1000; }
+
+/* ---------- page host ---------- */
+.dl-page {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+
+/* tablet / small laptop: collapse sidebar to an icon rail */
+@media (max-width: 1180px) {
+  .dl-sidebar { width: 60px; padding: 16px 6px; }
+  .dl-sidebar-brand { justify-content: center; padding: 0 0 12px; }
+  .dl-sidebar-brand > div:last-child,
+  .dl-nav::before,
+  .dl-nav-item span { display: none; }
+  .dl-nav-item { justify-content: center; padding: 0; }
+}
+
+/* phone: sidebar becomes a fixed bottom tab bar, content takes full width */
+@media (max-width: 640px) {
+  .dl-shell { flex-direction: column; }
+  .dl-sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18);
+  }
+  .dl-sidebar-brand { display: none; }
+  .dl-nav {
+    flex-direction: row;
+    flex: 1;
+    gap: 0;
+  }
+  .dl-nav::before { display: none; }
+  .dl-nav-item {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 60px;
+    padding: 0 1px;
+    border-radius: 0;
+  }
+  .dl-nav-item i { font-size: 1.05rem; opacity: 0.9; }
+  .dl-nav-item-pulse { margin-top: 0; border-top: none; padding-top: 0; }
+  .dl-nav-item span {
+    display: block;
+    overflow: hidden;
+    max-height: 2.3em;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .dl-nav-item.active { background: rgba(255, 255, 255, 0.1); }
+  .dl-page {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    padding-bottom: 60px; /* clear the fixed bottom tab bar */
+  }
+}
+
+/* ultra-narrow (folded phones / Z Flip cover): drop tab labels, icons only */
+@media (max-width: 330px) {
+  .dl-nav-item span { display: none; }
+  .dl-nav-item i { font-size: 1.2rem; }
+}

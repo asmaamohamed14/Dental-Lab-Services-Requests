@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalLab Pro - Performance Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #A08561;
+            --primary-dark: #2B170C;
+            --primary-light: #F8E5CA;
+            --bg-color: #F7F7F7;
+            --surface: #ffffff;
+            --text-dark: #211C1E;
+            --text-muted: #707070;
+            --border-color: #EDEDED;
+            --success: #1FC16B;
+            --warning: #FB9237;
+            --danger: #FB3748;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-dark); min-height: 100vh; }
+
+        /* Navigation */
+        .top-nav {
+            background: var(--surface); padding: 16px 40px; border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000;
+        }
+        .logo-group { display: flex; align-items: center; gap: 15px; }
+        .logo-box {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; width: 40px; height: 40px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .logo-text { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.8px; }
+
+        .main-wrapper { max-width: 1400px; margin: 0 auto; padding: 40px; }
+
+        /* Tabs */
+        .tab-nav { display: flex; gap: 30px; margin-bottom: 35px; border-bottom: 2px solid var(--border-color); }
+        .tab-btn {
+            background: none; border: none; font-size: 1.1rem; font-weight: 700; color: var(--text-muted);
+            cursor: pointer; padding: 15px 5px; position: relative; transition: 0.3s;
+        }
+        .tab-btn.active { color: var(--primary); }
+        .tab-btn.active::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+            height: 4px; background: var(--primary); border-radius: 10px;
+        }
+
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .stat-card {
+            background: white; padding: 28px; border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        .stat-label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: block; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: var(--text-dark); letter-spacing: -1.5px; }
+
+        /* Registry Sections */
+        .content-section { background: var(--surface); border-radius: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow-md); overflow: hidden; margin-bottom: 40px; }
+        .section-header { padding: 24px 32px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
+        .section-header h2 { font-size: 1.25rem; font-weight: 800; }
+
+        /* Controls */
+        .controls-group { display: flex; gap: 12px; align-items: center; }
+        .btn-refresh { background: white; border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .btn-refresh:hover { border-color: var(--primary); color: var(--primary); }
+        .pill-filters { background: #f1f5f9; padding: 4px; border-radius: 14px; display: flex; gap: 4px; }
+        .pill-btn { padding: 8px 18px; border-radius: 10px; border: none; background: transparent; font-weight: 700; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .pill-btn.active { background: var(--primary); color: white; }
+
+        /* Organized Table */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { text-align: left; padding: 16px 32px; background: #f8fafc; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .data-table td { padding: 20px 32px; border-bottom: 1px solid var(--border-color); }
+
+        /* Component Elements */
+        .case-pill { font-weight: 800; color: var(--primary); background: var(--primary-light); padding: 4px 10px; border-radius: 8px; display: inline-block; font-size: 0.85rem; }
+        .patient-name { font-weight: 700; font-size: 0.95rem; display: block; margin-top: 4px; }
+        .step-name { font-weight: 700; font-size: 0.9rem; }
+        .step-seq { font-size: 0.75rem; color: var(--text-muted); font-weight: 800; margin-right: 8px; }
+
+        .tech-box { display: flex; align-items: center; gap: 12px; }
+        .tech-icon { width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text-muted); font-size: 0.8rem; border: 1px solid var(--border-color); }
+        
+        .status-tags { display: flex; flex-direction: column; gap: 6px; }
+        .tag { padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 0.65rem; display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
+        .tag-danger { background: #fff1f2; color: var(--danger); border: 1px solid #fecaca; }
+        .tag-warning { background: #fffbeb; color: var(--warning); border: 1px solid #fef3c7; }
+
+        .reason-box { background: #fdf2f2; border: 1px dashed #f87171; padding: 10px 14px; border-radius: 12px; color: #b91c1c; font-size: 0.8rem; font-weight: 700; line-height: 1.4; }
+        
+        .prog-container { width: 100%; max-width: 200px; height: 8px; background: #f1f5f9; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+        .prog-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 10px; transition: width 1s ease; }
+
+        .loader-page { position: fixed; inset: 0; background: rgba(255,255,255,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; }
+        .spinner { width: 45px; height: 45px; border: 5px solid #eee; border-top: 5px solid var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+        @media (max-width: 992px) {
+            .main-wrapper { padding: 20px !important; }
+            .section-header { flex-direction: column !important; align-items: stretch !important; gap: 12px; }
+            .controls-group { flex-direction: column !important; align-items: stretch !important; gap: 10px; }
+            .pill-filters { justify-content: center; flex-wrap: wrap; }
+            .btn-refresh { width: 100%; justify-content: center; }
+        }
+        @media (max-width: 768px) {
+            .top-nav { padding: 12px 16px !important; }
+            .logo-text { font-size: 1rem !important; }
+            .tab-nav { gap: 0 !important; }
+            .tab-btn { font-size: 0.85rem !important; padding: 12px 10px !important; }
+            .stats-grid { gap: 12px !important; margin-bottom: 20px !important; }
+            .stat-card { padding: 18px !important; }
+            .stat-value { font-size: 2rem !important; }
+            .data-table th, .data-table td { padding: 12px 16px !important; font-size: 0.8rem !important; }
+            .section-header { padding: 16px !important; }
+            .section-header h2 { font-size: 1rem !important; }
+        }
+        @media (max-width: 480px) {
+            .main-wrapper { padding: 12px !important; }
+            .stat-value { font-size: 1.6rem !important; letter-spacing: -0.5px !important; }
+            .pill-btn { font-size: 0.72rem !important; padding: 6px 10px !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader" class="loader-page">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; font-weight: 800; color: var(--primary); letter-spacing: 1px;">ORGANIZING DATA...</p>
+    </div>
+
+    <nav class="top-nav">
+        <div class="logo-group">
+            <div class="logo-box"><i class="fa-solid fa-crown"></i></div>
+            <div class="logo-text">PERFORMANCE INTELLIGENCE</div>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <div class="tab-nav">
+            <button class="tab-btn active" id="btnBottlenecks" onclick="switchView('bottlenecks')">BOTTLENECK REGISTRY</button>
+            <button class="tab-btn" id="btnProductivity" onclick="switchView('productivity')">TECHNICIAN PRODUCTIVITY</button>
+        </div>
+
+        <!-- SECTION: BOTTLENECKS -->
+        <div id="sectionBottlenecks">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Exceeding Benchmark</span>
+                    <div class="stat-value" id="valBreaches" style="color: var(--danger);">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Delayed</span>
+                    <div class="stat-value" id="valHolds" style="color: var(--warning);">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Active Steps</span>
+                    <div class="stat-value" id="valTotalLate">0</div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Live Issue Log</h2>
+                    <div class="controls-group">
+                        <select id="techFilter" class="btn-refresh" onchange="renderBottlenecks(currentFilt)" style="padding: 8px 12px; min-width: 180px;">
+                            <option value="all">-- All Technicians --</option>
+                        </select>
+                        <div class="pill-filters">
+                            <button class="pill-btn active" id="btnFiltAll" onclick="applyFilt('all', this)">All Issues</button>
+                            <button class="pill-btn" onclick="applyFilt('exceeding', this)">Exceeding Benchmark</button>
+                            <button class="pill-btn" onclick="applyFilt('delayed', this)">Delayed</button>
+                        </div>
+                        <button class="btn-refresh" onclick="exportBottleneckReport()">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="table-scroll-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 220px;">Case / Patient</th>
+                                <th>Production Step</th>
+                                <th>Technician</th>
+                                <th style="width: 180px;">System Status</th>
+                                <th>Delay Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bottleneckBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: PRODUCTIVITY -->
+        <div id="sectionProductivity" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Steps Completed</span>
+                    <div class="stat-value" id="totalSteps">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Active Team</span>
+                    <div class="stat-value" id="activeTechs">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Top Performer</span>
+                    <div class="stat-value" id="topPerformer" style="font-size: 1.5rem;">-</div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Efficiency Leaderboard</h2>
+                    <div class="controls-group">
+                        <input type="date" id="datePicker" class="btn-refresh" onchange="fetchProductivity()" style="padding: 8px 12px;">
+                        <div class="pill-filters">
+                            <button class="pill-btn active" id="btn-daily" onclick="setPeriod('daily')">DAILY</button>
+                            <button class="pill-btn" id="btn-weekly" onclick="setPeriod('weekly')">WEEKLY</button>
+                        </div>
+                        <button class="btn-refresh" onclick="exportProductivityReport()">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="table-scroll-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Technician</th>
+                                <th>Completion Rate</th>
+                                <th style="text-align: center;">Total Steps</th>
+                                <th style="text-align: center;">Working Days</th>
+                                <th style="text-align: right;">Avg / Day</th>
+                            </tr>
+                        </thead>
+                        <tbody id="techBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const _xrm = window.parent.Xrm || window.Xrm;
+        let masterData = [];
+        let productivityData = [];
+        let productivityRangeLabel = "";
+        let currentFilt = 'all';
+        let currentPeriod = 'daily';
+        const DONE_CODE = 121840003;
+
+        async function fetchBottlenecks() {
+            if (!_xrm?.WebApi) return;
+            showLoader(true);
+            try {
+                const res = await _xrm.WebApi.online.retrieveMultipleRecords("dl_casestep", 
+                    "?$select=dl_name,dl_stepstatus,dl_delayflag,dl_tatflag,dl_delayreasontext,dl_delayjustification,_dl_case_value,_dl_assignedtechnician_value,_dl_delayreason_value" +
+                    "&$expand=dl_Case($select=dl_name,_dl_patientname_value,_dl_patientksa_value;$expand=dl_PatientName($select=opd_patientname),dl_PatientKSA($select=opd_patientname,cr18c_patientbu,opd_patientcode,opd_externalpatientid)),dl_Step($select=dl_stepname,dl_sequencenumber),dl_DelayReason($select=dl_name)" +
+                    "&$filter=dl_tatflag eq true&$orderby=createdon desc");
+
+                masterData = res.entities.map(s => {
+                    const c = s.dl_Case || {};
+                    
+                    // Resolve patient details robustly, prioritize KSA patients
+                    const pName = c.dl_PatientKSA?.opd_patientname 
+                        || c.dl_PatientName?.opd_patientname 
+                        || c["_dl_patientksa_value@OData.Community.Display.V1.FormattedValue"] 
+                        || c["_dl_patientname_value@OData.Community.Display.V1.FormattedValue"] 
+                        || "N/A";
+                    const pCode = c.dl_PatientKSA?.cr18c_patientbu
+                        || c.dl_PatientKSA?.opd_externalpatientid 
+                        || c.dl_PatientKSA?.opd_patientcode 
+                        || "";
+
+                    // Use dl_delayreasontext as primary, then fallbacks
+                    const dReason = s.dl_delayreasontext
+                        || (s.dl_DelayReason?.dl_name)
+                        || s["_dl_delayreason_value@OData.Community.Display.V1.FormattedValue"]
+                        || s.dl_delayjustification
+                        || "";
+
+                    return {
+                        caseNum: c.dl_name || "N/A",
+                        patient: pCode ? `${pName} (${pCode})` : pName,
+                        patientName: pName,
+                        patientCode: pCode,
+                        step: s.dl_Step?.dl_stepname || s.dl_name,
+                        seq: s.dl_Step?.dl_sequencenumber || 0,
+                        tech: s["_dl_assignedtechnician_value@OData.Community.Display.V1.FormattedValue"] || "Unassigned",
+                        isLate: !!s.dl_tatflag,          // TAT Flag = Yes
+                        isHold: !!s.dl_delayflag,        // Delay Flag = Yes
+                        reason: dReason
+                    };
+                }).filter(s => s.isLate); // BASE: Only TAT Flag = Yes
+
+                renderBottlenecks('all');
+                populateTechDropdown();
+            } catch (e) { console.error("Sync Error:", e); }
+            showLoader(false);
+        }
+
+        function populateTechDropdown() {
+            const dropdown = document.getElementById('techFilter');
+            const techs = [...new Set(masterData.map(s => s.tech))]
+                .filter(t => t !== "Unassigned")
+                .sort();
+            dropdown.innerHTML = '<option value="all">-- All Technicians --</option>' +
+                techs.map(t => `<option value="${t}">${t}</option>`).join('');
+        }
+
+        function getFilteredBottlenecks() {
+            const techFilt = document.getElementById('techFilter').value;
+            return masterData.filter(s => {
+                if (currentFilt === 'exceeding' && s.isHold) return false;
+                if (currentFilt === 'delayed' && !s.isHold) return false;
+                if (techFilt !== 'all' && s.tech !== techFilt) return false;
+                return true;
+            });
+        }
+
+        function renderBottlenecks(f) {
+            currentFilt = f;
+            const body = document.getElementById('bottleneckBody');
+            body.innerHTML = '';
+
+            // 'all'       = all TAT Flag = Yes (both with and without Delay Flag)
+            // 'exceeding' = TAT Flag = Yes only (no Delay Flag)
+            // 'delayed'   = TAT Flag = Yes AND Delay Flag = Yes
+            const filtered = getFilteredBottlenecks();
+
+            if (filtered.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="padding: 100px; text-align: center; color: var(--text-muted); font-weight: 700;">REGISTRY CLEAR. NO BOTTLENECKS IDENTIFIED.</td></tr>';
+            } else {
+                body.innerHTML = filtered.map(s => {
+                    const initials = s.tech.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+                    return `
+                    <tr>
+                        <td>
+                            <span class="case-pill">CASE #${s.caseNum}</span>
+                            <span class="patient-name">${s.patientName}</span>
+                            ${s.patientCode ? `<span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; display:block; margin-top:2px;">ID: ${s.patientCode}</span>` : ''}
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center;">
+                                <span class="step-seq">${s.seq}.</span>
+                                <span class="step-name">${s.step}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="tech-box">
+                                <div class="tech-icon">${initials}</div>
+                                <div style="font-weight:700; font-size:0.85rem;">${s.tech}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="status-tags">
+                                <span class="tag tag-danger"><i class="fa-solid fa-triangle-exclamation"></i> Exceeding Benchmark</span>
+                                ${s.isHold ? '<span class="tag tag-warning"><i class="fa-solid fa-flag"></i> Delayed</span>' : ''}
+                            </div>
+                        </td>
+                        <td>
+                            ${s.isHold && s.reason ? `<div class="reason-box"><i class="fa-solid fa-circle-info"></i> ${s.reason}</div>` : s.isHold ? '<div class="reason-box" style="color:var(--text-muted); border-color:#ddd; background:#f9f9f9;"><i class="fa-solid fa-clock"></i> Pending Entry</div>' : '<span style="color:#ccc;">—</span>'}
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('valBreaches').innerText = masterData.length; // All TAT=Yes
+            document.getElementById('valHolds').innerText = masterData.filter(s => s.isHold).length; // TAT+Delay
+            document.getElementById('valTotalLate').innerText = masterData.length;
+        }
+
+        async function fetchProductivity() {
+            showLoader(true);
+            try {
+                const picked = document.getElementById('datePicker').value;
+                const base = picked ? new Date(picked) : new Date();
+                let start, end;
+                
+                if (currentPeriod === 'daily') {
+                    start = new Date(base.getFullYear(), base.getMonth(), base.getDate()).toISOString();
+                    end = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 23, 59, 59).toISOString();
+                } else {
+                    const day = base.getDay();
+                    const sDate = new Date(base); sDate.setDate(base.getDate() - day);
+                    start = new Date(sDate.getFullYear(), sDate.getMonth(), sDate.getDate()).toISOString();
+                    const eDate = new Date(sDate); eDate.setDate(sDate.getDate() + 4);
+                    end = new Date(eDate.getFullYear(), eDate.getMonth(), eDate.getDate(), 23, 59, 59).toISOString();
+                }
+                productivityRangeLabel = `${new Date(start).toLocaleDateString()} - ${new Date(end).toLocaleDateString()}`;
+
+                // Fetch completed steps in the period
+                const doneQuery = `?$select=dl_casestepid,dl_finishedat,_dl_assignedtechnician_value&$expand=dl_AssignedTechnician($select=dl_name)&$filter=dl_stepstatus eq ${DONE_CODE} and dl_finishedat ge ${start} and dl_finishedat le ${end}`;
+                // Fetch all assigned steps in the period (any status)
+                const allQuery = `?$select=dl_casestepid,_dl_assignedtechnician_value&$expand=dl_AssignedTechnician($select=dl_name)&$filter=_dl_assignedtechnician_value ne null and createdon ge ${start} and createdon le ${end}`;
+
+                const [doneRes, allRes] = await Promise.all([
+                    _xrm.WebApi.online.retrieveMultipleRecords("dl_casestep", doneQuery),
+                    _xrm.WebApi.online.retrieveMultipleRecords("dl_casestep", allQuery)
+                ]);
+
+                // Build total assigned map per technician
+                const totalMap = {};
+                allRes.entities.forEach(s => {
+                    const id = s._dl_assignedtechnician_value;
+                    const name = s.dl_AssignedTechnician?.dl_name || s["_dl_assignedtechnician_value@OData.Community.Display.V1.FormattedValue"];
+                    if (!id || !name) return;
+                    if (!totalMap[id]) totalMap[id] = { name, total: 0 };
+                    totalMap[id].total++;
+                });
+
+                // Build completed stats map
+                const stats = {}; let total = 0;
+                doneRes.entities.forEach(s => {
+                    const id = s._dl_assignedtechnician_value;
+                    const name = s.dl_AssignedTechnician?.dl_name || s["_dl_assignedtechnician_value@OData.Community.Display.V1.FormattedValue"];
+                    const finishDate = s.dl_finishedat ? s.dl_finishedat.split('T')[0] : null;
+
+                    if (!id || name === "Unassigned") return;
+                    if (!stats[id]) stats[id] = { name, count: 0, workDays: new Set() };
+                    
+                    stats[id].count++;
+                    if (finishDate) stats[id].workDays.add(finishDate);
+                    total++;
+                });
+
+                const sorted = Object.values(stats).sort((a,b) => b.count - a.count);
+                productivityData = sorted.map(t => {
+                    const days = t.workDays.size || 1;
+                    const techTotal = totalMap[Object.keys(stats).find(k => stats[k] === t)]?.total || t.count;
+                    const efficiencyPct = techTotal > 0 ? Math.round((t.count / techTotal) * 100) : 0;
+                    return {
+                        name: t.name,
+                        count: t.count,
+                        workDays: days,
+                        avg: (t.count / days).toFixed(1),
+                        totalAssigned: techTotal,
+                        efficiency: `${efficiencyPct}%`,
+                        efficiencyNum: efficiencyPct
+                    };
+                });
+                document.getElementById('totalSteps').innerText = total;
+                document.getElementById('activeTechs').innerText = sorted.length;
+                document.getElementById('topPerformer').innerText = sorted.length > 0 ? sorted[0].name : "-";
+
+                const body = document.getElementById('techBody');
+                if (sorted.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" style="padding: 100px; text-align: center; color: var(--text-muted); font-weight: 700;">NO PRODUCTION RECORDS FOUND FOR THIS PERIOD.</td></tr>';
+                } else {
+                    body.innerHTML = productivityData.map(t => {
+                        const p = t.efficiencyNum;
+                        const barColor = p >= 80 ? 'linear-gradient(90deg, #15803d, #22c55e)' : p >= 50 ? 'linear-gradient(90deg, var(--primary), var(--primary-dark))' : 'linear-gradient(90deg, #b45309, #f59e0b)';
+                        const i = t.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+                        const days = t.workDays;
+                        const avg = t.avg;
+                        return `
+                        <tr>
+                            <td><div class="tech-box"><div class="tech-icon">${i}</div><div style="font-weight:700;">${t.name}</div></div></td>
+                            <td>
+                                <div style="font-size:0.75rem; color:var(--text-muted); font-weight:800;">COMPLETION RATE &mdash; ${t.count} done / ${t.totalAssigned} assigned</div>
+                                <div class="prog-container"><div class="prog-bar" style="width:${p}%; background:${barColor}"></div></div>
+                                <div style="font-size:0.7rem; font-weight:700; color:${p >= 80 ? '#15803d' : p >= 50 ? 'var(--primary)' : '#b45309'}; margin-top:4px;">${p}%</div>
+                            </td>
+                            <td style="text-align: center;"><span class="case-pill" style="background:#f1f5f9; color:var(--text-dark);">${t.count}</span></td>
+                            <td style="text-align: center;"><span style="font-weight:700;">${days} Days</span></td>
+                            <td style="text-align: right;"><span class="count-badge" style="background:var(--primary-light); color:var(--primary-dark);">${avg} / Day</span></td>
+                        </tr>`;
+                    }).join('');
+                }
+            } catch (e) { console.error("Prod Error:", e); }
+            showLoader(false);
+        }
+
+        function applyFilt(f, b) {
+            document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));
+            b.classList.add('active'); renderBottlenecks(f);
+        }
+        function setPeriod(p) {
+            currentPeriod = p;
+            document.getElementById('btn-daily').classList.toggle('active', p === 'daily');
+            document.getElementById('btn-weekly').classList.toggle('active', p === 'weekly');
+            fetchProductivity();
+        }
+        function switchView(v) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn' + v.charAt(0).toUpperCase() + v.slice(1)).classList.add('active');
+            document.getElementById('sectionBottlenecks').style.display = v === 'bottlenecks' ? 'block' : 'none';
+            document.getElementById('sectionProductivity').style.display = v === 'productivity' ? 'block' : 'none';
+            if (v === 'bottlenecks') fetchBottlenecks(); else fetchProductivity();
+        }
+        function showLoader(s) { document.getElementById('loader').style.display = s ? 'flex' : 'none'; }
+
+        function escapeExcelCell(value) {
+            const text = String(value ?? "");
+            const safeText = /^[=+\-@]/.test(text) ? `'${text}` : text;
+            return safeText
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function buildExcelTable(title, summaryRows, headers, rows) {
+            const generatedAt = new Date().toLocaleString();
+            const summaryHtml = summaryRows.map(row => `
+                <tr>
+                    <td style="font-weight:bold;background:#f1f5f9;">${escapeExcelCell(row.label)}</td>
+                    <td>${escapeExcelCell(row.value)}</td>
+                </tr>
+            `).join('');
+            const headerHtml = headers.map(h => `<th style="background:#A08561;color:#ffffff;">${escapeExcelCell(h)}</th>`).join('');
+            const rowsHtml = rows.map(row => `
+                <tr>${row.map(cell => `<td>${escapeExcelCell(cell)}</td>`).join('')}</tr>
+            `).join('');
+
+            return `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+                <head>
+                    <meta charset="UTF-8">
+                    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>${escapeExcelCell(title).slice(0, 31)}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+                </head>
+                <body>
+                    <table border="1">
+                        <tr><th colspan="${headers.length}" style="font-size:18px;background:#2B170C;color:#ffffff;">${escapeExcelCell(title)}</th></tr>
+                        <tr><td style="font-weight:bold;background:#f1f5f9;">Generated At</td><td>${escapeExcelCell(generatedAt)}</td></tr>
+                        ${summaryHtml}
+                        <tr></tr>
+                        <tr>${headerHtml}</tr>
+                        ${rowsHtml}
+                    </table>
+                </body>
+                </html>`;
+        }
+
+        function downloadExcelFile(filename, html) {
+            const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function reportDateStamp() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function exportBottleneckReport() {
+            const rows = getFilteredBottlenecks();
+            const techFilter = document.getElementById('techFilter').value;
+            const filterLabel = currentFilt === 'all' ? 'All Issues' : currentFilt === 'exceeding' ? 'Exceeding Benchmark' : 'Delayed';
+            const html = buildExcelTable(
+                "Bottleneck Registry",
+                [
+                    { label: "Issue Filter", value: filterLabel },
+                    { label: "Technician Filter", value: techFilter === 'all' ? 'All Technicians' : techFilter },
+                    { label: "Exceeding Benchmark", value: masterData.length },
+                    { label: "Delayed", value: masterData.filter(s => s.isHold).length },
+                    { label: "Exported Rows", value: rows.length }
+                ],
+                ["Case", "Patient", "Production Step", "Step Sequence", "Technician", "Exceeding Benchmark", "Delayed", "Delay Reason"],
+                rows.map(s => [
+                    s.caseNum,
+                    s.patient,
+                    s.step,
+                    s.seq,
+                    s.tech,
+                    s.isLate ? "Yes" : "No",
+                    s.isHold ? "Yes" : "No",
+                    s.reason || ""
+                ])
+            );
+            downloadExcelFile(`Bottleneck_Registry_${reportDateStamp()}.xls`, html);
+        }
+
+        function exportProductivityReport() {
+            const html = buildExcelTable(
+                "Technician Productivity",
+                [
+                    { label: "Period", value: currentPeriod.toUpperCase() },
+                    { label: "Date Range", value: productivityRangeLabel },
+                    { label: "Steps Completed", value: document.getElementById('totalSteps').innerText },
+                    { label: "Active Team", value: document.getElementById('activeTechs').innerText },
+                    { label: "Top Performer", value: document.getElementById('topPerformer').innerText }
+                ],
+                ["Technician", "Completion Rate", "Completed Steps", "Total Assigned", "Working Days", "Avg / Day"],
+                productivityData.map(t => [
+                    t.name,
+                    t.efficiency,
+                    t.count,
+                    t.totalAssigned,
+                    t.workDays,
+                    t.avg
+                ])
+            );
+            downloadExcelFile(`Technician_Productivity_${currentPeriod}_${reportDateStamp()}.xls`, html);
+        }
+
+        window.onload = () => {
+            document.getElementById('datePicker').value = new Date().toISOString().split('T')[0];
+            fetchBottlenecks();
+            fetchProductivity();
+        };
+    </script>
+</body>
+
+</html>
