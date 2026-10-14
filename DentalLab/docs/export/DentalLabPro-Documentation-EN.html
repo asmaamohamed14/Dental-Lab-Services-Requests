@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dental Lab Services Requests — Documentation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  :root{
+    --accent:#A08561;
+    --accent-dark:#2B170C;
+    --ink:#211C1E;
+    --ink-dim:#5b5458;
+    --line:#e7e1da;
+    --surface:#ffffff;
+    --bg:#faf8f5;
+    --code-bg:#f4f1ec;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,Segoe UI,Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+  }
+  .page{max-width:900px;margin:0 auto;padding:48px 32px;background:var(--surface);}
+  .cover{
+    min-height:90vh; display:flex; flex-direction:column; justify-content:center;
+    text-align:center; border-bottom:4px solid var(--accent); padding-bottom:40px;
+  }
+  .cover h1{font-size:2.6em;margin-bottom:0.2em;color:var(--accent-dark);}
+  .cover .sub{color:var(--ink-dim);font-size:1.2em;margin-bottom:2em;}
+  .cover table{margin:0 auto;max-width:520px;}
+  .status-badge{
+    display:inline-block;background:#e8f5e9;color:#1b5e20;border-radius:20px;
+    padding:4px 16px;font-weight:600;font-size:0.9em;
+  }
+  h1{color:var(--accent-dark);border-bottom:2px solid var(--line);padding-bottom:0.3em;margin-top:2.2em;}
+  h2{color:var(--accent-dark);margin-top:1.8em;}
+  h3{color:var(--ink);margin-top:1.4em;}
+  section.doc-section{page-break-before:always;}
+  a{color:var(--accent-dark);}
+  table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:0.95em;}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--accent);color:#fff;}
+  tr:nth-child(even){background:#faf8f5;}
+  code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',Consolas,monospace;font-size:0.92em;}
+  pre{background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;border:1px solid var(--line);}
+  pre code{background:none;padding:0;}
+  blockquote{
+    border-left:4px solid var(--accent);margin:1.2em 0;padding:0.6em 1em;
+    background:#fbf7f0;color:var(--ink-dim);
+  }
+  .toc ol{line-height:2;}
+  .toc .part-label{font-weight:700;color:var(--accent-dark);margin-top:1em;}
+  .mermaid{text-align:center;margin:1.4em 0;}
+  footer{text-align:center;color:var(--ink-dim);font-size:0.85em;margin-top:3em;padding-top:1em;border-top:1px solid var(--line);}
+  @media print{
+    body{background:#fff;}
+    .page{max-width:none;padding:0 24px;}
+    a{color:var(--ink);text-decoration:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>Dental Lab Services Requests</h1>
+  <div class="sub">DentalLab Pro — Handover Documentation</div>
+  <table>
+    <tr><th>Version</th><td>0.0.0</td></tr>
+    <tr><th>Owner</th><td>Asmaa AbdElFadeel (asmaa.abdelfadeel@andalusiagroup.net)</td></tr>
+    <tr><th>Date</th><td>October 14, 2026</td></tr>
+    <tr><th>Status</th><td><span class="status-badge">Live in Production</span></td></tr>
+    <tr><th>Live App</th><td><a href="https://apps.powerapps.com/play/e/cd78a59b-e16f-e4aa-b0a1-8e450a70ed56/app/5db3b879-1e28-4125-87ae-b11f1f3f23b4">Open DentalLab Pro</a></td></tr>
+    <tr><th>Repository</th><td><a href="https://github.com/asmaamohamed14/Dental-Lab-Services-Requests">github.com/asmaamohamed14/Dental-Lab-Services-Requests</a></td></tr>
+  </table>
+</div>
+
+<nav class="toc">
+  <h2>Table of Contents</h2>
+  <div class="part-label">Part 1 — Business</div>
+  <ol>
+    <li><a href="#s1">Executive Summary</a></li>
+    <li><a href="#s2">Business Process</a></li>
+    <li><a href="#s3">Roles and Permissions</a></li>
+  </ol>
+  <div class="part-label">Part 2 — Technical</div>
+  <ol start="4">
+    <li><a href="#s4">Architecture</a></li>
+    <li><a href="#s5">Setup</a></li>
+    <li><a href="#s6">Project Structure</a></li>
+    <li><a href="#s7">Data Sources</a></li>
+    <li><a href="#s8">Power Automate Flows</a></li>
+    <li><a href="#s9">Screens</a></li>
+    <li><a href="#s10">Roles and Permissions — Technical</a></li>
+    <li><a href="#s11">Deployment</a></li>
+    <li><a href="#s12">Future Enhancements</a></li>
+  </ol>
+</nav>
+
+<section class="doc-section" id="s1">
+<h1>1. Executive Summary</h1>
+<p>A one-page summary of what this application is and why it exists.</p>
+<h2>Purpose</h2>
+<p><strong>DentalLab Pro</strong> (internally registered as "Dental Lab Services Requests") is a Power Apps Code App that runs the dental lab's entire case workflow in one place: a doctor submits a case request, the lab executes it through a sequence of tracked production steps, remakes go through a formal advisor approval, and leadership reviews lab performance — all from a single application, backed by Microsoft Dataverse.</p>
+<p><strong>Live application:</strong> <a href="https://apps.powerapps.com/play/e/cd78a59b-e16f-e4aa-b0a1-8e450a70ed56/app/5db3b879-1e28-4125-87ae-b11f1f3f23b4">Open DentalLab Pro</a></p>
+<h2>The business problem it solves</h2>
+<p>Before this application, the same process was handled through a set of separate, standalone HTML/JavaScript pages embedded in Dynamics 365 forms (still kept in this repository, under <code>web resource/</code>, for historical reference). That approach meant:</p>
+<ul>
+  <li>Case tracking, production steps, pouring tasks, remake decisions, and performance reporting were disconnected experiences rather than one coherent application.</li>
+  <li>Any change to the look, feel, or logic of the workflow required editing standalone web resource files directly inside Dynamics 365 forms.</li>
+</ul>
+<p>DentalLab Pro consolidates all of this into a single, purpose-built application with one consistent design, one data model, and one deployment process.</p>
+<h2>Who uses it</h2>
+<table>
+<tr><th>Audience</th><th>What they get from the app</th></tr>
+<tr><td>Dentists</td><td>Submit case requests and track their own cases to completion</td></tr>
+<tr><td>Advisors</td><td>Review and decide on remake requests</td></tr>
+<tr><td>Lab Supervisors, Coordinators, Technicians, Pouring Workers</td><td>Run the day-to-day production floor: pouring tasks and per-step production tracking</td></tr>
+<tr><td>Managers / Senior Dentists / Admins</td><td>Full visibility across all cases</td></tr>
+<tr><td>PX Team</td><td>Read-only oversight of all case requests</td></tr>
+</table>
+<p>See <a href="#s3">Roles and Permissions</a> for the complete breakdown.</p>
+<h2>Value delivered</h2>
+<ul>
+  <li><strong>One system instead of several disconnected pages</strong> — case requests, production tracking, pouring, remake approvals, and performance reporting now share one data model and one consistent interface.</li>
+  <li><strong>Automatic hand-offs between steps</strong>, carried out by Dataverse automation rather than manual follow-up: when a case is created, its production steps and initial pouring task are generated automatically; when a case is flagged for remake, an approval request and advisor notification are created automatically; when an advisor approves a remake, the replacement case is created automatically.</li>
+  <li><strong>Role-appropriate access</strong> so each person only sees the pages and actions relevant to their job.</li>
+  <li><strong>Built-in performance reporting</strong> (bottleneck registry, technician productivity, remake trends) that previously required manually assembling data from multiple places.</li>
+</ul>
+<blockquote><strong>Note:</strong> This summary reports only what is verifiable from the application and its configuration. No throughput, time-saved, or accuracy metrics are claimed, since no baseline "before" measurements exist to compare against.</blockquote>
+</section>
+
+<section class="doc-section" id="s2">
+<h1>2. Business Process</h1>
+<p>The end-to-end journey of a lab case, from request to completion (and, when needed, remake).</p>
+<h2>End-to-end process</h2>
+<pre class="mermaid">
+flowchart TD
+    A[Doctor submits a Case Request] --> B[System automatically creates&#10;the case's production steps&#10;and an initial Pouring task]
+    B --> C[Lab works the Pouring task]
+    C --> D[Lab works each Production Step:&#10;technician, status, start/finish time]
+    D --> E{Does the case need&#10;a remake?}
+    E -- No --> F[Case marked Done]
+    E -- Yes --> G[Doctor/Lab flags the case&#10;for remake]
+    G --> H[System automatically creates&#10;a Remake Approval request&#10;and notifies the Advisor]
+    H --> I{Advisor decision}
+    I -- Approve --> J[System automatically creates&#10;a replacement Case Request]
+    J --> B
+    I -- Reject --> K[Original case marked Rejected]
+</pre>
+<h2>What happens automatically (no manual step required)</h2>
+<ol>
+  <li><strong>The moment a case request is created</strong>, the system looks up the steps defined for the chosen service and creates one production-step record per step, in order, plus one pouring task.</li>
+  <li><strong>The moment a case is flagged for remake</strong>, the system creates a remake-approval record and emails the advisor that a decision is needed, including the case number.</li>
+  <li><strong>The moment an advisor approves a remake</strong>, the system creates the replacement case automatically, copying over the original case's clinical details.</li>
+  <li><strong>Whenever a production step is flagged as delayed</strong>, the system logs a delay follow-up record and sends a notification.</li>
+</ol>
+<h2>Where the application comes in</h2>
+<p>The application itself is where every human decision and every piece of day-to-day tracking happens: creating the original request, filling in production step details, deciding Approve/Reject on a remake, marking pouring tasks done, and reviewing performance reports.</p>
+<h2>Before and after</h2>
+<table>
+<tr><th></th><th>Before (standalone web resource pages)</th><th>After (DentalLab Pro)</th></tr>
+<tr><td>Where the workflow lived</td><td>Several separate HTML pages embedded in Dynamics 365 forms</td><td>One application, one consistent interface</td></tr>
+<tr><td>Setting up a new case's steps</td><td>Manual</td><td>Automatic, the moment the case is created</td></tr>
+<tr><td>Notifying an advisor about a remake</td><td>Manual follow-up</td><td>Automatic email the moment the flag is set</td></tr>
+<tr><td>Creating the replacement case</td><td>Manual re-entry</td><td>Automatic, copying the original case's details</td></tr>
+<tr><td>Performance reporting</td><td>Assembled separately, outside the workflow tool</td><td>Built into the app, exportable to Excel</td></tr>
+<tr><td>Who can do what</td><td>Not centrally enforced in the UI</td><td>Enforced per page/action based on Dataverse security role</td></tr>
+</table>
+</section>
+
+<section class="doc-section" id="s3">
+<h1>3. Roles and Permissions</h1>
+<p>What each role can see and do in the application, in plain language.</p>
+<p>Access is controlled by the Dataverse security role assigned to each person (all named <code>Dental Lab Request-&lt;Role&gt;</code>). A person can hold more than one role; when they do, they get the combined (broadest) access of all their roles.</p>
+<table>
+<tr><th>Role</th><th>Pages they can open</th><th>Which cases they see</th><th>Can they create/edit?</th></tr>
+<tr><td><strong>Admin</strong></td><td>Everything</td><td>All cases</td><td>Yes, everywhere</td></tr>
+<tr><td><strong>Manager</strong></td><td>Everything</td><td>All cases</td><td>Yes, everywhere</td></tr>
+<tr><td><strong>"Read All"</strong></td><td>Everything</td><td>All cases</td><td>Yes, everywhere (see note)</td></tr>
+<tr><td><strong>Senior Dentist</strong></td><td>Active Requests</td><td>All cases</td><td>Yes</td></tr>
+<tr><td><strong>Dentist</strong></td><td>Active Requests</td><td>Only their own cases</td><td>Yes, on their own cases</td></tr>
+<tr><td><strong>Advisor</strong></td><td>Active Requests, Remake Approvals</td><td>All cases</td><td>Yes, plus deciding remake requests</td></tr>
+<tr><td><strong>Lab Supervisor</strong></td><td>Active Requests, Pouring Station, Production Hub</td><td>All cases</td><td>Yes</td></tr>
+<tr><td><strong>Lab Coordinator</strong></td><td>Pouring Station, Production Hub</td><td>—</td><td>Yes, on production work</td></tr>
+<tr><td><strong>Lab Technician</strong></td><td>Pouring Station, Production Hub</td><td>—</td><td>Yes, on production work</td></tr>
+<tr><td><strong>Pouring Worker</strong></td><td>Pouring Station</td><td>—</td><td>Yes, on pouring tasks</td></tr>
+<tr><td><strong>PX Team</strong></td><td>Active Requests</td><td>All cases</td><td><strong>No — view only.</strong></td></tr>
+</table>
+<blockquote><strong>Note:</strong> The "Read All" role name suggests read-only access, but it is currently configured with full create/edit access, the same as Admin/Manager.</blockquote>
+<h2>Safety behavior when a role can't be determined</h2>
+<p>If the application cannot determine a signed-in user's role, it does not lock that person out — it shows them everything, unrestricted, rather than risk blocking someone from their work. See <a href="#s10">Roles and Permissions — Technical</a>.</p>
+</section>
+
+<section class="doc-section" id="s4">
+<h1>4. Architecture</h1>
+<h2>Tech stack</h2>
+<table>
+<tr><th>Layer</th><th>Technology</th></tr>
+<tr><td>UI framework</td><td>React 19 + TypeScript</td></tr>
+<tr><td>Build tool</td><td>Vite 7, via <code>@microsoft/power-apps-vite</code></td></tr>
+<tr><td>Power Platform SDK</td><td><code>@microsoft/power-apps</code>, <code>@microsoft/power-apps-cli</code></td></tr>
+<tr><td>3D rendering</td><td><code>@react-three/fiber</code>, <code>@react-three/drei</code>, <code>three</code></td></tr>
+<tr><td>Icons</td><td>Font Awesome Free, inline SVG</td></tr>
+<tr><td>Fonts</td><td>Fontsource Inter, Outfit, JetBrains Mono</td></tr>
+<tr><td>Cross-app navigation</td><td><code>pulse-shared-navigation</code></td></tr>
+<tr><td>Data platform</td><td>Microsoft Dataverse</td></tr>
+</table>
+<h2>Authentication</h2>
+<p>There is no custom login screen. The app runs inside the Power Platform host, which requires the user to already be signed in with their Andalusia <strong>Microsoft Entra ID</strong> account. The Dataverse connector reuses that same identity (OAuth).</p>
+<h2>A key architectural decision: the app's data lives in a different environment than the app itself</h2>
+<p>This Code App is deployed to one Dataverse environment ("Code App Development"), but the business data it reads and writes lives in a separate Dataverse environment (currently "Live Environment"), reached via the Dataverse connector's generic, environment-aware operations.</p>
+<pre class="mermaid">
+flowchart LR
+    subgraph Browser["User's browser"]
+        App["DentalLab Pro&#10;(React Code App)"]
+    end
+    subgraph HomeEnv["Dataverse: Code App Development"]
+        Hosting["Hosts/serves the app"]
+    end
+    subgraph DataEnv["Dataverse: Live Environment&#10;(current data environment)"]
+        Tables[("Case Requests, Case Steps,&#10;Technicians, Pouring,&#10;Remake Approvals, Patients, Users, ...")]
+    end
+    subgraph Flows["Power Automate / Dataverse flows&#10;(hosted in the data environment)"]
+        F1[Case onboarding]
+        F2[Delay follow-up]
+        F3[Remake approval + notification]
+        F4[Remake case creation]
+    end
+    App -- "loads app shell from" --> Hosting
+    App -- "Microsoft Dataverse connector" --> Tables
+    Tables -- "triggers" --> Flows
+    Flows -- "creates records / sends email" --> Tables
+</pre>
+<h2>Design decisions</h2>
+<table>
+<tr><th>Decision</th><th>Why</th></tr>
+<tr><td>Power Apps Code App over Canvas App</td><td>Full code-first React application with standard tooling, while still using the Dataverse connector and security model</td></tr>
+<tr><td>Generic cross-environment Dataverse calls</td><td>The generated per-table client can only reach the Code App's own home environment</td></tr>
+<tr><td>Client-side joins instead of server-side <code>$expand</code></td><td>The generated Dataverse client does not support <code>$expand</code></td></tr>
+<tr><td>Icons as inline SVG</td><td>The icon webfont rendered as blank boxes inside the Power Apps host</td></tr>
+<tr><td>Automation logic in Dataverse flows, not the app</td><td>Keeps hand-offs reliable regardless of which client changed the triggering record</td></tr>
+</table>
+</section>
+
+<section class="doc-section" id="s5">
+<h1>5. Setup</h1>
+<h2>Prerequisites</h2>
+<table>
+<tr><th>Tool</th><th>Notes</th></tr>
+<tr><td>Node.js</td><td>A current LTS version</td></tr>
+<tr><td>npm</td><td>Ships with Node.js</td></tr>
+<tr><td>Power Platform CLI (<code>pac</code>)</td><td>Via <code>@microsoft/power-apps-cli</code></td></tr>
+<tr><td>Git</td><td>To clone the repository</td></tr>
+<tr><td>IDE with TypeScript support</td><td>e.g. Visual Studio Code</td></tr>
+<tr><td>Tenant access</td><td>Microsoft Entra ID account with Dataverse access</td></tr>
+</table>
+<h2>Steps</h2>
+<p>1. Clone the repository:</p>
+<pre><code>git clone https://github.com/asmaamohamed14/Dental-Lab-Services-Requests.git
+cd Dental-Lab-Services-Requests/DentalLab</code></pre>
+<p>2. Install dependencies:</p>
+<pre><code>npm install</code></pre>
+<p>3. Sign in and select the environment:</p>
+<pre><code>pac auth list
+pac auth create --url https://org998df960.crm4.dynamics.com
+pac auth select --index &lt;index-of-Code-App-Development&gt;</code></pre>
+<p>4. Run locally:</p>
+<pre><code>npm run dev</code></pre>
+<p>Runs at <code>http://localhost:3000</code> and connects to the live Dataverse data environment — there is no offline/mock mode.</p>
+<p>5. Typecheck and lint:</p>
+<pre><code>npx tsc -b --noEmit
+npm run lint</code></pre>
+<p>6. Build:</p>
+<pre><code>npm run build</code></pre>
+<p>7. Deploy:</p>
+<pre><code>pac auth select --index &lt;index-of-Code-App-Development&gt;
+pac code push</code></pre>
+</section>
+
+<section class="doc-section" id="s6">
+<h1>6. Project Structure</h1>
+<pre><code>DentalLab/
+├── docs/                         # This documentation
+├── public/                       # Static assets
+├── src/
+│   ├── App.tsx                   # App shell: nav, role-based page access
+│   ├── main.tsx                  # React root, font/icon bootstrapping
+│   ├── pages/                    # One file (+ .css) per nav page
+│   │   ├── Dashboard.tsx         # "Active Requests"
+│   │   ├── ProductionHub.tsx     # Production step tracking
+│   │   ├── PouringStation.tsx
+│   │   ├── RemakeApprovals.tsx
+│   │   ├── Performance.tsx
+│   │   ├── ToothChart.tsx        # 2D tooth chart
+│   │   └── ToothChart3D.tsx      # Procedural 3D tooth chart
+│   ├── lib/
+│   │   ├── crossOrgDataverse.ts  # Cross-environment Dataverse client
+│   │   ├── crossOrgServices.ts   # One cross-environment service per table
+│   │   ├── refs.ts               # Reference-data loading, caching
+│   │   ├── roles.ts              # Role resolution + access rules
+│   │   ├── dv.ts                 # Shared helpers + option-set constants
+│   │   ├── hooks.ts / toast.tsx / ui.tsx / fa-init.ts
+│   └── generated/                # Auto-generated models/services
+├── .power/schemas/               # Dataverse table schemas
+├── web resource/                 # Legacy Dynamics 365 pages (reference only)
+├── power.config.json             # Code App registration
+└── package.json</code></pre>
+<h2>Key folders and files</h2>
+<p><strong><code>src/generated/</code></strong> — produced automatically by the Power Apps Code Apps CLI. Should not be hand-edited.</p>
+<p><strong><code>src/lib/crossOrgDataverse.ts</code> and <code>crossOrgServices.ts</code></strong> — the mechanism that lets this app reach the separate data environment.</p>
+<p><strong><code>src/lib/refs.ts</code></strong> — loads and caches small reference tables and resolves foreign keys to readable labels.</p>
+<p><strong><code>src/lib/roles.ts</code> and <code>src/App.tsx</code></strong> — resolve the signed-in user's Dataverse security roles into page/action access.</p>
+<p><strong><code>power.config.json</code></strong> — environment, app ID, connection references, build output path.</p>
+</section>
+
+<section class="doc-section" id="s7">
+<h1>7. Data Sources</h1>
+<h2>Connector</h2>
+<table>
+<tr><th>Connector</th><th>Data source</th><th>Authentication</th></tr>
+<tr><td>Microsoft Dataverse (<code>shared_commondataserviceforapps</code>)</td><td><code>commondataserviceforapps</code></td><td>OAuth</td></tr>
+</table>
+<h2>Tables used, and where</h2>
+<table>
+<tr><th>Table</th><th>Logical name</th><th>Used in</th></tr>
+<tr><td>Case Request</td><td><code>dl_caserequests</code></td><td>Dashboard, Production Hub, Remake Approvals, Performance</td></tr>
+<tr><td>Case Step</td><td><code>dl_casesteps</code></td><td>Dashboard (read), Production Hub, Performance</td></tr>
+<tr><td>DL Services Steps (reference)</td><td><code>dl_dlservicesstepses</code></td><td>Production Hub, Dashboard</td></tr>
+<tr><td>DL Services (reference)</td><td><code>dl_dlserviceses</code></td><td>Dashboard, Production Hub, Remake Approvals, Performance</td></tr>
+<tr><td>Sub-Speciality (reference)</td><td><code>dl_subspecialities</code></td><td>Dashboard, Remake Approvals, Performance</td></tr>
+<tr><td>Technician (reference)</td><td><code>dl_technicians</code></td><td>Production Hub, Performance</td></tr>
+<tr><td>Delay Reason (reference)</td><td><code>dl_delayreasons</code></td><td>Production Hub, Performance</td></tr>
+<tr><td>Remake Reason (reference)</td><td><code>dl_remakereasons</code></td><td>Dashboard, Remake Approvals, Performance</td></tr>
+<tr><td>Remake Approvals</td><td><code>dl_remakeapprovalses</code></td><td>Dashboard (read), Remake Approvals</td></tr>
+<tr><td>Pouring</td><td><code>dl_pourings</code></td><td>Pouring Station</td></tr>
+<tr><td>KSA Patients</td><td><code>opd_ksapatientses</code></td><td>Dashboard, Production Hub, Pouring Station, Performance</td></tr>
+<tr><td>Users</td><td><code>systemusers</code></td><td>Every page</td></tr>
+<tr><td>Role / Security Role</td><td><code>role</code> + <code>systemuserroles</code></td><td>Role resolution</td></tr>
+<tr><td>Delay Follow Up</td><td><code>dl_delayfollowups</code></td><td>Not read by this app — written by a Dataverse flow</td></tr>
+</table>
+<h2>Tables that exist but are not used by this app</h2>
+<table>
+<tr><th>Table</th><th>Logical name</th><th>Note</th></tr>
+<tr><td>Patient</td><td><code>dl_patients</code></td><td>App uses KSA Patients instead</td></tr>
+<tr><td>KSA Services</td><td><code>opd_ksaserviceses</code></td><td>App uses DL Services instead</td></tr>
+<tr><td>KSA Visits</td><td><code>opd_ksavisitses</code></td><td>Lookup column exists on Case Request but unused</td></tr>
+</table>
+<h2>Caching</h2>
+<p>Reference tables are cached in browser memory for 5 minutes; case data is always fetched fresh.</p>
+</section>
+
+<section class="doc-section" id="s8">
+<h1>8. Power Automate Flows</h1>
+<blockquote><strong>Note on sourcing:</strong> These flows are not stored in this code repository. Flow logic was reconstructed from flow-designer screenshots and corroborating source-code comments. Exact flow names could not be confirmed — see Future Enhancements and the internal open-questions log.</blockquote>
+<h2>Summary</h2>
+<table>
+<tr><th>Flow</th><th>Trigger</th><th>Purpose</th></tr>
+<tr><td>A — Case Onboarding</td><td>Case Request added</td><td>Creates Pouring task + Case Steps</td></tr>
+<tr><td>B — Delay Follow-Up &amp; Notification</td><td>Case Step <code>dl_delayflag</code> modified</td><td>Logs Delay Follow Up + email</td></tr>
+<tr><td>C — Remake Approval &amp; Advisor Notification</td><td>Case Request <code>dl_remakeflag</code> = Yes</td><td>Creates Remake Approval + emails advisor</td></tr>
+<tr><td>D — Remake Case Creation</td><td>Remake Approval <code>dl_advisordecision</code> = Approve</td><td>Creates replacement Case Request</td></tr>
+</table>
+<pre class="mermaid">
+flowchart LR
+    App["DentalLab Pro&#10;(Code App)"] -->|creates/updates records| DV[("Dataverse tables&#10;(Live Environment)")]
+    DV -->|triggers on row added/modified| A[Flow A: Case Onboarding]
+    DV -->|triggers on dl_delayflag change| B[Flow B: Delay Follow-Up]
+    DV -->|triggers on dl_remakeflag = Yes| C[Flow C: Remake Approval]
+    DV -->|triggers on dl_advisordecision = Approve| D[Flow D: Remake Case Creation]
+    A -->|writes Pouring + Case Steps| DV
+    B -->|writes Delay Follow Up + sends email| DV
+    C -->|writes Remake Approval + sends email| DV
+    D -->|writes new Case Request| DV
+    DV -->|read back| App
+</pre>
+<h2>Flow A — Case Onboarding</h2>
+<p>Trigger: Case Request <strong>Added</strong>. Creates one Pouring row and one Case Step per step defined for the chosen service, in sequence order.</p>
+<pre class="mermaid">
+flowchart TD
+    T[Trigger: Case Request added] --> P[Add a new row: Pouring]
+    T --> L[List rows: DL Services Steps&#10;sorted by sequence number]
+    L --> E[Apply to each step found]
+    E --> S[Add a new row: Case Step]
+</pre>
+<h2>Flow B — Delay Follow-Up &amp; Notification</h2>
+<p>Trigger: Case Step's <code>dl_delayflag</code> modified. Creates a Delay Follow Up row and sends an email notification.</p>
+<pre class="mermaid">
+flowchart TD
+    T[Trigger: Case Step's dl_delayflag changes] --> G1[Get the related Case Request]
+    G1 --> G2[Get the related KSA Patient]
+    G2 --> D[Add a new row: Delay Follow Up]
+    D --> M[Send an email notification]
+</pre>
+<h2>Flow C — Remake Approval &amp; Advisor Notification</h2>
+<p>Trigger: Case Request's <code>dl_remakeflag</code> changes to Yes. Creates a Remake Approval row and emails the advisor.</p>
+<pre class="mermaid">
+flowchart TD
+    T["Trigger: Case Request's dl_remakeflag&#10;changes to Yes"] --> R[Add a new row: Remake Approval]
+    R --> M["Send email: 'Remake Decision Required'"]
+</pre>
+<blockquote><strong>Known issue:</strong> this flow has been observed to trigger twice for a single remake request. The app works around this by only showing the earliest pending row per case.</blockquote>
+<h2>Flow D — Remake Case Creation</h2>
+<p>Trigger: Remake Approval's <code>dl_advisordecision</code> changes to Approve. Creates the replacement Case Request.</p>
+<pre class="mermaid">
+flowchart TD
+    T["Trigger: Remake Approval's dl_advisordecision&#10;changes to Approve"] --> G["Get the related Case Request"]
+    G --> C["Add a new row: Case Request (replacement)"]
+</pre>
+</section>
+
+<section class="doc-section" id="s9">
+<h1>9. Screens</h1>
+<h2>Active Requests (Dashboard)</h2>
+<p>The main case list — search, filter, create, edit, flag for remake, or reject. A Dentist sees only their own cases; other roles see all. Clicking a row opens it read-only; Edit switches to edit mode.</p>
+<h2>Production Hub</h2>
+<p>The lab's working queue by case. Fill in technician, status, start/finish time per step. Multiple steps can be filled before one batched Save. The technician field searches Users directly and auto-creates a Technician record when needed.</p>
+<h2>Pouring Station</h2>
+<p>A simplified task board of pending pouring tasks, one per case, with a confirmed "Done" action.</p>
+<h2>Remake Approvals</h2>
+<p>The advisor's queue. Approve or Reject with justification; Reject requires a remake reason. A decision, once submitted, is locked.</p>
+<h2>Performance</h2>
+<p>Three exportable reports: Bottleneck Registry, Technician Productivity, and Remake Report.</p>
+</section>
+
+<section class="doc-section" id="s10">
+<h1>10. Roles and Permissions — Technical</h1>
+<h2>Two separate enforcement layers</h2>
+<ol>
+  <li><strong>Dataverse security roles and table privileges</strong> — the real, server-enforced layer.</li>
+  <li><strong>In-app role-based UI gating</strong> (<code>src/App.tsx</code> + <code>src/lib/roles.ts</code>) — a UI convenience layer only.</li>
+</ol>
+<h2>Page access mapping</h2>
+<pre><code>const PAGE_ACCESS_BY_ROLE_KEYWORD = [
+  { keyword: 'admin',          pages: ALL_PAGES },
+  { keyword: 'manager',        pages: ALL_PAGES },
+  { keyword: 'readall',        pages: ALL_PAGES },
+  { keyword: 'seniordentist',  pages: ['dashboard'] },
+  { keyword: 'dentist',        pages: ['dashboard'] },
+  { keyword: 'advisor',        pages: ['dashboard', 'remake'] },
+  { keyword: 'labsupervisor',  pages: ['dashboard', 'pouring', 'production'] },
+  { keyword: 'labcoordinator', pages: ['pouring', 'production'] },
+  { keyword: 'labtechnician',  pages: ['pouring', 'production'] },
+  { keyword: 'pouringworker',  pages: ['pouring'] },
+  { keyword: 'pxteam',         pages: ['dashboard'] },
+];</code></pre>
+<h2>Fail-open behavior</h2>
+<p>If role resolution fails, the app grants <strong>unrestricted</strong> access and logs a console warning, rather than locking the user out. This is a deliberate choice worth revisiting — see Future Enhancements.</p>
+</section>
+
+<section class="doc-section" id="s11">
+<h1>11. Deployment</h1>
+<pre><code>npx tsc -b --noEmit
+npm run build
+pac auth select --index 1
+pac code push</code></pre>
+<h2>Environments</h2>
+<table>
+<tr><th>Environment</th><th>Role</th></tr>
+<tr><td>Code App Development</td><td>Hosts the Code App — the deploy target</td></tr>
+<tr><td>DT New</td><td>Previous data environment</td></tr>
+<tr><td>Live Environment</td><td>Current data environment</td></tr>
+</table>
+<h2>Switching the data environment</h2>
+<pre><code>// src/lib/crossOrgDataverse.ts
+export const TARGET_ORG = 'https://org19eaa06a.crm4.dynamics.com';</code></pre>
+<p>Requires editing this constant, rebuilding, and redeploying — there is no admin toggle.</p>
+<h2>How the flows are deployed</h2>
+<p>The four Dataverse flows are not part of this Code App's deployment — they live in a solution in the data environment, independently of <code>pac code push</code>.</p>
+</section>
+
+<section class="doc-section" id="s12">
+<h1>12. Future Enhancements</h1>
+<table>
+<tr><th>#</th><th>Enhancement</th><th>Benefit</th></tr>
+<tr><td>1</td><td>Fix the duplicate-trigger behavior on Flow C at the source</td><td>One clean source of truth for pending remake requests</td></tr>
+<tr><td>2</td><td>Move <code>TARGET_ORG</code> out of a hardcoded source file</td><td>Safer, faster environment promotion</td></tr>
+<tr><td>3</td><td>Make role-resolution failures visible to an administrator</td><td>Closes a silent over-access gap</td></tr>
+<tr><td>4</td><td>Route notification emails to the actual responsible person</td><td>Notifications scale as the team grows</td></tr>
+<tr><td>5</td><td>Resolve the fate of unused generated tables</td><td>Cleaner data model</td></tr>
+<tr><td>6</td><td>Add automated tests around step save/clear logic</td><td>Prevents regression of known bug classes</td></tr>
+<tr><td>7</td><td>Reduce bundle size (3D chart, icon set)</td><td>Faster first load</td></tr>
+<tr><td>8</td><td>Establish a release-versioning convention</td><td>Traceable releases</td></tr>
+<tr><td>9</td><td>Formalize Dev/Test/Prod promotion for app + flows</td><td>Safer, auditable releases</td></tr>
+<tr><td>10</td><td>Review the "Read All" role's write access</td><td>Matches access to its intended purpose</td></tr>
+</table>
+</section>
+
+<footer>Dental Lab Services Requests — Handover Documentation · Generated October 14, 2026</footer>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+</body>
+</html>

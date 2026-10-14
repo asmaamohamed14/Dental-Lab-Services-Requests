@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 .scratch
+solution.zip
+/solution
 
 # Editor directories and files
 .vscode/*
