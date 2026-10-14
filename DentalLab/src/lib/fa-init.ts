@@ -24,8 +24,10 @@ declare global {
 
 window.FontAwesomeConfig = { autoReplaceSvg: 'nest', observeMutations: true };
 
-// `solid.min.js` instead of `all.min.js` — every icon in this app is `fa-solid`
-// (confirmed: no fa-regular/fa-brands usage remains). `all.min.js` also bundles
-// the brands and regular icon sets, which were pure dead weight (~640 KB) on
-// every page load.
-void import('@fortawesome/fontawesome-free/js/solid.min.js');
+// Reverted from solid.min.js back to all.min.js: switching to the solid-only
+// bundle made every icon in the app disappear in the live environment (even
+// though the app only uses fa-solid classes) — root cause not yet confirmed
+// (possibly a caching/asset-serving quirk specific to the Power Apps host,
+// not necessarily the bundle itself). Not worth the ~640 KB saving until
+// that's understood; see docs/internal/dev-notes.md.
+void import('@fortawesome/fontawesome-free/js/all.min.js');
