@@ -14,6 +14,12 @@ Full handover documentation, in English and Arabic:
 
 Each covers the business process and roles (Part 1) and the architecture, data model, Power Automate flows, screens, deployment, and roadmap (Part 2).
 
+**Downloadable copies** (same content, for sharing outside the repo):
+
+- [docs/export/DentalLabPro-Documentation-EN.html](docs/export/DentalLabPro-Documentation-EN.html) / [-AR.html](docs/export/DentalLabPro-Documentation-AR.html) — print-to-PDF ready, with rendered diagrams
+- [docs/export/DentalLabPro-Documentation.docx](docs/export/DentalLabPro-Documentation.docx) — Word version of the same handover documentation (English)
+- [docs/export/DentalLabPro-Code-Documentation.docx](docs/export/DentalLabPro-Code-Documentation.docx) — a separate, file-by-file reference documenting every source file in `src/` (purpose, exports, key functions, notable behavior)
+
 ## Quick start
 
 ```bash
