@@ -216,11 +216,18 @@ export function Dashboard() {
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['patients', 'users', 'services', 'specialities', 'serviceSteps']),
+        loadRefs(['users', 'services', 'specialities', 'serviceSteps']),
       ]);
+      // Patients come from the hospital-wide KSA Patients table, which can be
+      // far larger than this app's own case data — fetch only the ones these
+      // cases actually reference (see fetchPatientsByIds in lib/refs.ts).
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: caseRows.map((c) => c._dl_patientksa_value),
+      });
+      const fullRefs: Refs = { ...r, patients };
       setCases(caseRows);
-      setPatients(r.patients);
-      setRefs(r);
+      setPatients(patients);
+      setRefs(fullRefs);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load cases');
     } finally {

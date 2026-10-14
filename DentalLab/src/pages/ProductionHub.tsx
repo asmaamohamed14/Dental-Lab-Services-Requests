@@ -223,7 +223,6 @@ export function ProductionHub() {
         ),
         loadRefs([
           'cases',
-          'patients',
           'patients2',
           'users',
           'services',
@@ -233,8 +232,14 @@ export function ProductionHub() {
           'delayReasons',
         ]),
       ]);
-      setRefs(r);
-      setCases(buildGroups(steps, r));
+      // See the matching comment in Dashboard.tsx — only fetch the patients
+      // these cases actually reference, not the whole hospital-wide table.
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: [...r.cases.values()].map((c) => c._dl_patientksa_value),
+      });
+      const fullRefs: Refs = { ...r, patients };
+      setRefs(fullRefs);
+      setCases(buildGroups(steps, fullRefs));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load production steps');
     } finally {

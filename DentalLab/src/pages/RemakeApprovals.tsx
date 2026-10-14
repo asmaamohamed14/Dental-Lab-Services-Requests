@@ -119,9 +119,14 @@ export function RemakeApprovals({ openApprovalId }: { openApprovalId?: string } 
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['cases', 'patients', 'patients2', 'services', 'specialities', 'remakeReasons']),
+        loadRefs(['cases', 'patients2', 'services', 'specialities', 'remakeReasons']),
       ]);
-      setRefs(r);
+      // See the matching comment in Dashboard.tsx.
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: [...r.cases.values()].map((c) => c._dl_patientksa_value),
+      });
+      const fullRefs: Refs = { ...r, patients };
+      setRefs(fullRefs);
 
       // The Dataverse "DL-RemakeApproval" flow (triggered on dl_remakeflag =
       // Yes) has been observed firing twice for a single update — confirmed
@@ -146,7 +151,7 @@ export function RemakeApprovals({ openApprovalId }: { openApprovalId?: string } 
         return earliestPendingIdByCase.get(a._dl_case_value)?.id === a.dl_remakeapprovalsid;
       });
 
-      setList(deduped.map((a) => toRow(a, r)));
+      setList(deduped.map((a) => toRow(a, fullRefs)));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load remake approvals');
     } finally {

@@ -139,6 +139,7 @@ export function Performance() {
               'dl_deliverydate',
               'createdon',
               '_dl_doctor_value',
+              '_dl_patientksa_value',
               '_dl_services_value',
               '_dl_subspeciality_value',
               '_dl_remakereason_value',
@@ -147,8 +148,13 @@ export function Performance() {
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['patients', 'patients2', 'users', 'services', 'specialities', 'remakeReasons']),
+        loadRefs(['patients2', 'users', 'services', 'specialities', 'remakeReasons']),
       ]);
+      // See the matching comment in Dashboard.tsx.
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: cases.map((c) => c._dl_patientksa_value),
+      });
+      Object.assign(refs, { patients });
       // include both the active Remake (the new case) and Fail Remake (the
       // superseded old case) so a patient's full remake history groups together
       const remakes = cases.filter(
@@ -202,8 +208,13 @@ export function Performance() {
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['cases', 'patients', 'patients2', 'serviceSteps', 'technicians', 'delayReasons']),
+        loadRefs(['cases', 'patients2', 'serviceSteps', 'technicians', 'delayReasons']),
       ]);
+      // See the matching comment in Dashboard.tsx.
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: [...refs.cases.values()].map((c) => c._dl_patientksa_value),
+      });
+      Object.assign(refs, { patients });
       const steps = allSteps.filter((s) => s.dl_tatflag === true);
       setBottlenecks(
         steps.map((s) => {

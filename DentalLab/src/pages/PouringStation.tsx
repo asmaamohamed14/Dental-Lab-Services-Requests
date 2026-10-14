@@ -74,8 +74,12 @@ export function PouringStation() {
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['cases', 'patients', 'patients2']),
+        loadRefs(['cases', 'patients2']),
       ]);
+      // See the matching comment in Dashboard.tsx.
+      const { patients } = await loadRefs(['patients'], {
+        patientIds: [...r.cases.values()].map((c) => c._dl_patientksa_value),
+      });
       setTasks(
         pourings.filter(
           (p) =>
@@ -83,7 +87,7 @@ export function PouringStation() {
             (p.dl_pouringstatus == null || p.dl_pouringstatus === POURING_STATUS.NotDone),
         ),
       );
-      setRefs(r);
+      setRefs({ ...r, patients });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load pouring tasks');
     } finally {

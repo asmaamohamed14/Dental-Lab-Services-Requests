@@ -65,23 +65,46 @@ function emptyRefs(): Refs {
  * `select` keeps the payload to the columns the resolvers actually use — a
  * fraction of the full row — so these come back much faster. `safeRows`
  * degrades a failed lookup to an empty map instead of failing the page. */
-const fetchers: Record<RefKey, () => Promise<Refs[RefKey]>> = {
-  patients: async () =>
-    indexBy(
-      await safeRows(
-        Opd_ksapatientsesService.getAll({
-          select: [
-            'opd_ksapatientsid',
-            'opd_patientname',
-            'cr18c_patientbu',
-            'opd_patientcode',
-            'opd_phonenumber',
-          ],
-          maxPageSize: MAX_PAGE,
-        }),
-      ),
-      'opd_ksapatientsid',
-    ),
+const PATIENT_SELECT = [
+  'opd_ksapatientsid',
+  'opd_patientname',
+  'cr18c_patientbu',
+  'opd_patientcode',
+  'opd_phonenumber',
+];
+
+/**
+ * `opd_ksapatientses` is the hospital-wide patient master table — shared
+ * across every app in the organization, not just this one — and can hold
+ * tens of thousands of rows regardless of how many dental lab cases exist.
+ * Every dental case references at most one patient, so there is never a
+ * reason to pull the whole table: fetch only the specific ids the already-
+ * loaded cases actually reference, chunked to keep each $filter a reasonable
+ * length. (This fetcher used to run with no filter at all, paging through
+ * the entire table on every single page load — the single largest cause of
+ * slow initial loads once the case data itself was trimmed down.)
+ */
+async function fetchPatientsByIds(ids: Iterable<string>): Promise<Refs['patients']> {
+  const unique = [...new Set(ids)].filter(Boolean);
+  if (unique.length === 0) return new Map();
+  const CHUNK = 50;
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += CHUNK) chunks.push(unique.slice(i, i + CHUNK));
+  const maps = await Promise.all(
+    chunks.map(async (chunk) => {
+      const filter = chunk.map((id) => `opd_ksapatientsid eq ${id}`).join(' or ');
+      const rowsForChunk = await safeRows(
+        Opd_ksapatientsesService.getAll({ select: PATIENT_SELECT, filter }),
+      );
+      return indexBy(rowsForChunk, 'opd_ksapatientsid');
+    }),
+  );
+  const merged = new Map<string, Opd_ksapatientses>();
+  for (const m of maps) for (const [id, p] of m) merged.set(id, p);
+  return merged;
+}
+
+const fetchers: Record<Exclude<RefKey, 'patients'>, () => Promise<Refs[RefKey]>> = {
   patients2: async () =>
     indexBy(
       await safeRows(
@@ -187,13 +210,29 @@ export function clearRefsCache(): void {
   cache.clear();
 }
 
-export async function loadRefs(keys: RefKey[]): Promise<Refs> {
+/**
+ * `patientIds` is required whenever `'patients'` is in `keys` — see
+ * `fetchPatientsByIds` above for why there's no "just fetch them all"
+ * fallback. Pass every `_dl_patientksa_value` the caller already has on hand
+ * (from cases it loaded itself, or from this same call's `refs.cases`).
+ */
+export async function loadRefs(
+  keys: RefKey[],
+  opts: { patientIds?: Iterable<string | undefined | null> } = {},
+): Promise<Refs> {
   const refs = emptyRefs();
   const assign = (key: RefKey, value: Refs[RefKey]) => {
     (refs as unknown as Record<string, unknown>)[key] = value;
   };
   await Promise.all(
     keys.map(async (key) => {
+      if (key === 'patients') {
+        const ids = opts.patientIds
+          ? ([...opts.patientIds].filter((id): id is string => !!id))
+          : [];
+        assign('patients', await fetchPatientsByIds(ids));
+        return;
+      }
       const cached = cache.get(key);
       if (cached && !NO_CACHE.has(key) && Date.now() - cached.at < REF_TTL_MS) {
         assign(key, cached.value);
