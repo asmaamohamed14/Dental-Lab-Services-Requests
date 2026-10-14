@@ -96,7 +96,14 @@ export async function resolveCurrentUserRoleNames(): Promise<string[]> {
     let users: Awaited<ReturnType<typeof rows<{ systemuserid: string; fullname?: string; domainname?: string; internalemailaddress?: string; azureactivedirectoryobjectid?: string }>>> = [];
     if (oid || upn) {
       const filterParts: string[] = [];
-      if (oid) filterParts.push(`azureactivedirectoryobjectid eq '${odataString(oid)}'`);
+      // `azureactivedirectoryobjectid` is a GUID-typed column — Dataverse's OData
+      // filter syntax for a Guid literal is bare (`eq 12345678-...`), not a
+      // quoted string (`eq '...'`). Quoting it mismatches the column type and
+      // the filter never matches anything, silently falling through to the
+      // full-table-scan fallback below on every single call — exactly the
+      // "optimization" that was supposed to eliminate that fallback.
+      const guidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (oid && guidPattern.test(oid)) filterParts.push(`azureactivedirectoryobjectid eq ${oid}`);
       if (upn) {
         filterParts.push(`domainname eq '${odataString(upn)}'`);
         filterParts.push(`internalemailaddress eq '${odataString(upn)}'`);
