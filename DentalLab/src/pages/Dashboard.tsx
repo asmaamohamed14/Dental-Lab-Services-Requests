@@ -205,7 +205,6 @@ export function Dashboard() {
               'dl_tooth21',
               'dl_remakereasontext',
               'dl_remakenotes',
-              'dl_patientksaname',
               'createdon',
               '_dl_doctor_value',
               '_dl_patientksa_value',
