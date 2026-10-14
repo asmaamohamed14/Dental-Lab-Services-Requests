@@ -7,7 +7,7 @@
 import { getContext } from '@microsoft/power-apps/app';
 import { RoleService, SystemusersService } from './crossOrgServices';
 import type { Role } from '../generated/models/RoleModel';
-import { rows, MAX_PAGE } from './dv';
+import { rows, MAX_PAGE, odataString } from './dv';
 
 /** All security roles defined in the DT New environment. */
 export async function getAllRoles(): Promise<Role[]> {
@@ -72,27 +72,45 @@ function normalizeName(s: string | undefined): string {
  * indistinguishable from here by return value alone — check the console for
  * a `[roles]`-prefixed warning naming which one actually happened.
  */
+const USER_MATCH_SELECT = [
+  'systemuserid',
+  'fullname',
+  'domainname',
+  'internalemailaddress',
+  'azureactivedirectoryobjectid',
+];
+
 export async function resolveCurrentUserRoleNames(): Promise<string[]> {
   try {
-    const [ctx, users] = await Promise.all([
-      getContext(),
-      rows(
-        SystemusersService.getAll({
-          select: [
-            'systemuserid',
-            'fullname',
-            'domainname',
-            'internalemailaddress',
-            'azureactivedirectoryobjectid',
-          ],
-          maxPageSize: MAX_PAGE,
-        }),
-      ),
-    ]);
+    const ctx = await getContext();
     const u = ctx.user ?? {};
     const oid = u.objectId?.toLowerCase().trim();
     const upn = u.userPrincipalName?.toLowerCase().trim();
     const fname = normalizeName(u.fullName);
+
+    // Filter server-side by whatever identifier the host actually gave us,
+    // instead of downloading the entire Users table just to find one row —
+    // on a tenant with thousands of users this was the single most expensive
+    // request the app made on every launch, and it ran again (redundantly)
+    // inside lib/refs.ts's own 'users' reference load at the same time.
+    let users: Awaited<ReturnType<typeof rows<{ systemuserid: string; fullname?: string; domainname?: string; internalemailaddress?: string; azureactivedirectoryobjectid?: string }>>> = [];
+    if (oid || upn) {
+      const filterParts: string[] = [];
+      if (oid) filterParts.push(`azureactivedirectoryobjectid eq '${odataString(oid)}'`);
+      if (upn) {
+        filterParts.push(`domainname eq '${odataString(upn)}'`);
+        filterParts.push(`internalemailaddress eq '${odataString(upn)}'`);
+      }
+      users = await rows(
+        SystemusersService.getAll({ select: USER_MATCH_SELECT, filter: filterParts.join(' or ') }),
+      );
+    }
+    // Last-resort fallback: no AAD object id or UPN at all from the host, so
+    // there's nothing to filter by server-side — only path left is a full
+    // scan, matched by normalized full name.
+    if (users.length === 0 && fname) {
+      users = await rows(SystemusersService.getAll({ select: USER_MATCH_SELECT, maxPageSize: MAX_PAGE }));
+    }
     const match =
       (oid && users.find((d) => d.azureactivedirectoryobjectid?.toLowerCase() === oid)) ||
       (upn &&
