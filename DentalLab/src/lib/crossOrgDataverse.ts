@@ -145,6 +145,16 @@ export function makeCrossOrgTable<TRow, TCreate = Partial<TRow>>(
 
       const all: Record<string, unknown>[] = [];
       let skiptoken: string | undefined;
+      // Hard safety net against a runaway loop: if the connector ever hands
+      // back a `nextLink` whose skiptoken doesn't actually advance (seen in
+      // the wild as a source of apps stuck re-fetching the same page
+      // hundreds of times — hundreds of requests, tens of MB of duplicate
+      // data, and a load that only ever "finishes" once something else gives
+      // up), stop as soon as the token repeats, and never loop more than a
+      // sane number of pages regardless.
+      const seenSkiptokens = new Set<string>();
+      const MAX_PAGES = 200; // 200 * 5000/page = 1,000,000 rows — far beyond any realistic table here
+      let pageCount = 0;
 
       for (;;) {
         const result = await MicrosoftDataverseService.ListRecordsWithOrganization(
@@ -169,10 +179,23 @@ export function makeCrossOrgTable<TRow, TCreate = Partial<TRow>>(
 
         const page = result.data as unknown as ListPage;
         all.push(...(page?.value ?? []));
+        pageCount += 1;
 
         if (useTop) break;
-        skiptoken = unwrapSkipToken(page?.['@odata.nextLink']);
-        if (!skiptoken) break;
+        const nextToken = unwrapSkipToken(page?.['@odata.nextLink']);
+        if (!nextToken) break;
+        if (seenSkiptokens.has(nextToken) || pageCount >= MAX_PAGES) {
+          console.warn(
+            `[crossOrgDataverse] getAll(${entitySet}): stopping pagination — ` +
+              (pageCount >= MAX_PAGES
+                ? `hit the ${MAX_PAGES}-page safety cap`
+                : 'the server returned a repeated/non-advancing skiptoken') +
+              '. Returning what was fetched so far instead of looping indefinitely.',
+          );
+          break;
+        }
+        seenSkiptokens.add(nextToken);
+        skiptoken = nextToken;
       }
 
       all.forEach((record) => deserializeMultiSelectPicklistFields(record, multiSelectFields));
