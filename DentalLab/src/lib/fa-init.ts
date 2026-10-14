@@ -24,4 +24,8 @@ declare global {
 
 window.FontAwesomeConfig = { autoReplaceSvg: 'nest', observeMutations: true };
 
-void import('@fortawesome/fontawesome-free/js/all.min.js');
+// `solid.min.js` instead of `all.min.js` — every icon in this app is `fa-solid`
+// (confirmed: no fa-regular/fa-brands usage remains). `all.min.js` also bundles
+// the brands and regular icon sets, which were pure dead weight (~640 KB) on
+// every page load.
+void import('@fortawesome/fontawesome-free/js/solid.min.js');

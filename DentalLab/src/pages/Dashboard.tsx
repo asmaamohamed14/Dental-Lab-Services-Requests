@@ -1448,7 +1448,7 @@ export function Dashboard() {
                   <div className="dash-tooth-chips">
                     {teeth.size === 0 ? (
                       <div className="dash-tooth-empty">
-                        <i className="fa-regular fa-hand-pointer" aria-hidden="true" />
+                        <i className="fa-solid fa-hand-pointer" aria-hidden="true" />
                         <span>Click a tooth on the model to add it here</span>
                       </div>
                     ) : (

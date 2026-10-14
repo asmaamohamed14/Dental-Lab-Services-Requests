@@ -1,16 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { getContext } from '@microsoft/power-apps/app';
 import './App.css';
-import { Dashboard } from './pages/Dashboard';
-import { ProductionHub } from './pages/ProductionHub';
-import { PouringStation } from './pages/PouringStation';
-import { RemakeApprovals } from './pages/RemakeApprovals';
-import { Performance } from './pages/Performance';
 import { PulseNavigation, createDataverseClient } from 'pulse-shared-navigation';
 import { MicrosoftDataverseService } from './generated/services/MicrosoftDataverseService';
 import { resolveCurrentUserRoleNames } from './lib/roles';
 
 const POWER_APP_ID = '5db3b879-1e28-4125-87ae-b11f1f3f23b4';
+
+// Each page is its own lazy-loaded chunk — previously all five pages (and
+// everything they import) were bundled into one chunk downloaded before the
+// app could render anything at all, even though a user only ever looks at
+// one page at a time. Loading only the active page's code is the single
+// biggest lever on initial load time.
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const ProductionHub = lazy(() => import('./pages/ProductionHub').then((m) => ({ default: m.ProductionHub })));
+const PouringStation = lazy(() => import('./pages/PouringStation').then((m) => ({ default: m.PouringStation })));
+const RemakeApprovals = lazy(() => import('./pages/RemakeApprovals').then((m) => ({ default: m.RemakeApprovals })));
+const Performance = lazy(() => import('./pages/Performance').then((m) => ({ default: m.Performance })));
 
 type PageId = 'dashboard' | 'production' | 'pouring' | 'remake' | 'performance';
 
@@ -201,11 +207,13 @@ function App() {
       </aside>
 
       <main className="dl-page">
-        {page === 'dashboard' && <Dashboard />}
-        {page === 'production' && <ProductionHub />}
-        {page === 'pouring' && <PouringStation />}
-        {page === 'remake' && <RemakeApprovals openApprovalId={deepLinkApprovalId} />}
-        {page === 'performance' && <Performance />}
+        <Suspense fallback={<div className="dl-page-loading" aria-label="Loading page" />}>
+          {page === 'dashboard' && <Dashboard />}
+          {page === 'production' && <ProductionHub />}
+          {page === 'pouring' && <PouringStation />}
+          {page === 'remake' && <RemakeApprovals openApprovalId={deepLinkApprovalId} />}
+          {page === 'performance' && <Performance />}
+        </Suspense>
       </main>
 
       <PulseNavigation
