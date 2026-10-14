@@ -198,7 +198,29 @@ export function ProductionHub() {
     setError('');
     try {
       const [steps, r] = await Promise.all([
-        rows(Dl_casestepsService.getAll({ orderBy: ['createdon desc'], maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_casestepsService.getAll({
+            // See the matching comment in Dashboard.tsx — trims the response
+            // to only the columns buildGroups()/Step actually read.
+            select: [
+              'dl_casestepid',
+              '_dl_case_value',
+              '_dl_step_value',
+              'dl_name',
+              'dl_stepstatus',
+              '_dl_assignedtechnician_value',
+              'dl_startedat',
+              'dl_finishedat',
+              'dl_delayflag',
+              'dl_tatflag',
+              'dl_delayjustification',
+              'dl_delayreasontext',
+              '_dl_delayreason_value',
+            ],
+            orderBy: ['createdon desc'],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs([
           'cases',
           'patients',

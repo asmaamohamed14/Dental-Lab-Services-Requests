@@ -59,7 +59,21 @@ export function PouringStation() {
     setError('');
     try {
       const [pourings, r] = await Promise.all([
-        rows(Dl_pouringsService.getAll({ orderBy: ['createdon desc'], maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_pouringsService.getAll({
+            // See the matching comment in Dashboard.tsx.
+            select: [
+              'dl_pouringid',
+              '_dl_case_value',
+              'dl_name',
+              'dl_pouringstatus',
+              'statecode',
+              'createdon',
+            ],
+            orderBy: ['createdon desc'],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs(['cases', 'patients', 'patients2']),
       ]);
       setTasks(

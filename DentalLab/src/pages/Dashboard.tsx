@@ -185,7 +185,38 @@ export function Dashboard() {
     setError('');
     try {
       const [caseRows, r] = await Promise.all([
-        rows(Dl_caserequestsService.getAll({ orderBy: ['createdon desc'], maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_caserequestsService.getAll({
+            // Omitting `select` returns every column on `dl_caserequests` —
+            // including a dozen+ audit/ownership/yomi-name fields this page
+            // never reads — for every row. On a live table with real history
+            // that bloats the response enough to visibly slow first load;
+            // list only the fields this page (and openEdit's prefill) uses.
+            select: [
+              'dl_caserequestid',
+              'dl_name',
+              'dl_status',
+              'dl_remakeflag',
+              'dl_priority',
+              'dl_shade',
+              'dl_requestdatetime',
+              'dl_deliverydate',
+              'dl_clinicaldescription',
+              'dl_tooth21',
+              'dl_remakereasontext',
+              'dl_remakenotes',
+              'dl_patientksaname',
+              'createdon',
+              '_dl_doctor_value',
+              '_dl_patientksa_value',
+              '_dl_subspeciality_value',
+              '_dl_services_value',
+              '_dl_remakereason_value',
+            ],
+            orderBy: ['createdon desc'],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs(['patients', 'users', 'services', 'specialities', 'serviceSteps']),
       ]);
       setCases(caseRows);

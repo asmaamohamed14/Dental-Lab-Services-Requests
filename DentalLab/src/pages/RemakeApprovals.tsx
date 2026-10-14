@@ -106,6 +106,15 @@ export function RemakeApprovals({ openApprovalId }: { openApprovalId?: string } 
       const [approvals, r] = await Promise.all([
         rows(
           Dl_remakeapprovalsesService.getAll({
+            // See the matching comment in Dashboard.tsx.
+            select: [
+              'dl_remakeapprovalsid',
+              '_dl_case_value',
+              'dl_name',
+              'dl_advisordecision',
+              'dl_advisorjustification',
+              'createdon',
+            ],
             orderBy: ['createdon desc'],
             maxPageSize: MAX_PAGE,
           }),

@@ -124,7 +124,29 @@ export function Performance() {
     setError('');
     try {
       const [cases, refs] = await Promise.all([
-        rows(Dl_caserequestsService.getAll({ orderBy: ['createdon desc'], maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_caserequestsService.getAll({
+            // See the matching comment in Dashboard.tsx — this loader only needs
+            // the fields the Remake Report table/export actually displays.
+            select: [
+              'dl_caserequestid',
+              'dl_name',
+              'dl_status',
+              'dl_tooth21',
+              'dl_remakereasontext',
+              'dl_remakenotes',
+              'dl_requestdatetime',
+              'dl_deliverydate',
+              'createdon',
+              '_dl_doctor_value',
+              '_dl_services_value',
+              '_dl_subspeciality_value',
+              '_dl_remakereason_value',
+            ],
+            orderBy: ['createdon desc'],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs(['patients', 'patients2', 'users', 'services', 'specialities', 'remakeReasons']),
       ]);
       // include both the active Remake (the new case) and Fail Remake (the
@@ -159,7 +181,27 @@ export function Performance() {
     setError('');
     try {
       const [allSteps, refs] = await Promise.all([
-        rows(Dl_casestepsService.getAll({ orderBy: ['createdon desc'], maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_casestepsService.getAll({
+            // See the matching comment in Dashboard.tsx — the Bottleneck
+            // Registry only reads these fields per step.
+            select: [
+              'dl_casestepid',
+              '_dl_case_value',
+              '_dl_step_value',
+              'dl_name',
+              '_dl_assignedtechnician_value',
+              'dl_delayflag',
+              'dl_delayreasontext',
+              '_dl_delayreason_value',
+              'dl_delayjustification',
+              'dl_tatflag',
+              'createdon',
+            ],
+            orderBy: ['createdon desc'],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs(['cases', 'patients', 'patients2', 'serviceSteps', 'technicians', 'delayReasons']),
       ]);
       const steps = allSteps.filter((s) => s.dl_tatflag === true);
@@ -194,7 +236,20 @@ export function Performance() {
       const { start, end, label } = periodRange(new Date(pickedDate), period);
       setRangeLabel(label);
       const [allSteps, refs] = await Promise.all([
-        rows(Dl_casestepsService.getAll({ maxPageSize: MAX_PAGE })),
+        rows(
+          Dl_casestepsService.getAll({
+            // See the matching comment in Dashboard.tsx — Technician
+            // Productivity only aggregates these fields per step.
+            select: [
+              'dl_casestepid',
+              '_dl_assignedtechnician_value',
+              'dl_stepstatus',
+              'dl_finishedat',
+              'createdon',
+            ],
+            maxPageSize: MAX_PAGE,
+          }),
+        ),
         loadRefs(['technicians']),
       ]);
       const startMs = new Date(start).getTime();
