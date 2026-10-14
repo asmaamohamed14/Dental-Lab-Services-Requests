@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { getContext } from '@microsoft/power-apps/app';
 import './App.css';
-import { PulseNavigation, createDataverseClient } from 'pulse-shared-navigation';
+import { createDataverseClient } from 'pulse-shared-navigation';
 import { MicrosoftDataverseService } from './generated/services/MicrosoftDataverseService';
 import { resolveCurrentUserRoleNames } from './lib/roles';
 
@@ -17,6 +17,22 @@ const ProductionHub = lazy(() => import('./pages/ProductionHub').then((m) => ({ 
 const PouringStation = lazy(() => import('./pages/PouringStation').then((m) => ({ default: m.PouringStation })));
 const RemakeApprovals = lazy(() => import('./pages/RemakeApprovals').then((m) => ({ default: m.RemakeApprovals })));
 const Performance = lazy(() => import('./pages/Performance').then((m) => ({ default: m.Performance })));
+
+// `PulseNavigation` (the "Pulse Apps" cross-app launcher) fetches its modules,
+// apps, permissions, and favorites from a THIRD, separate Dataverse
+// environment (the shared Pulse hub) the instant it mounts — unconditionally,
+// regardless of whether its drawer is ever opened (see
+// `usePulseNavigation`'s `useEffect(() => { load(); }, [load])` in
+// `pulse-shared-navigation`). Because it was rendered unconditionally here, every
+// single page load of this app was *also* paying for that entire unrelated
+// fetch in the background — invisible in this app's own network code, and
+// against a Dataverse environment this app otherwise has nothing to do with.
+// Lazy-loading it, and only mounting it once the user actually clicks
+// "Pulse Apps", defers both that JS chunk and that whole fetch until it's
+// actually wanted.
+const PulseNavigation = lazy(() =>
+  import('pulse-shared-navigation').then((m) => ({ default: m.PulseNavigation })),
+);
 
 type PageId = 'dashboard' | 'production' | 'pouring' | 'remake' | 'performance';
 
@@ -77,6 +93,10 @@ function pagesForRoleName(name: string): PageId[] {
 function App() {
   const [page, setPage] = useState<PageId>('dashboard');
   const [pulseOpen, setPulseOpen] = useState(false);
+  // Mount <PulseNavigation> only once the user has actually opened it at
+  // least once — not on every app load — and keep it mounted afterward so
+  // reopening it doesn't re-fetch or lose its close animation.
+  const [pulseMounted, setPulseMounted] = useState(false);
   const pulseClient = useMemo(() => createDataverseClient(MicrosoftDataverseService), []);
   // deep-link support: a launch URL like .../play/...?page=remake&approvalId=<guid>
   // (used by the advisor-notification email) opens straight to that record instead
@@ -198,7 +218,10 @@ function App() {
           <button
             type="button"
             className="dl-nav-item dl-nav-item-pulse"
-            onClick={() => setPulseOpen(true)}
+            onClick={() => {
+              setPulseMounted(true);
+              setPulseOpen(true);
+            }}
           >
             <i className="fa-solid fa-grip" aria-hidden="true" />
             <span>Pulse Apps</span>
@@ -216,13 +239,17 @@ function App() {
         </Suspense>
       </main>
 
-      <PulseNavigation
-        client={pulseClient}
-        isOpen={pulseOpen}
-        onClose={() => setPulseOpen(false)}
-        powerAppId={POWER_APP_ID}
-        variant="overlay"
-      />
+      {pulseMounted && (
+        <Suspense fallback={null}>
+          <PulseNavigation
+            client={pulseClient}
+            isOpen={pulseOpen}
+            onClose={() => setPulseOpen(false)}
+            powerAppId={POWER_APP_ID}
+            variant="overlay"
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
