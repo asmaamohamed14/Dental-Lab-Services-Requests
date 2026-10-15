@@ -54,6 +54,7 @@ const ALL_PAGES: PageId[] = ['dashboard', 'pouring', 'production', 'remake', 'pe
 // is additive the same way). Checked most-specific first since "dentist" is
 // a substring of "senior dentist".
 const PAGE_ACCESS_BY_ROLE_KEYWORD: Array<{ keyword: string; pages: PageId[] }> = [
+  { keyword: 'systemcustomizer', pages: ALL_PAGES },
   { keyword: 'admin', pages: ALL_PAGES },
   { keyword: 'manager', pages: ALL_PAGES },
   { keyword: 'readall', pages: ALL_PAGES },

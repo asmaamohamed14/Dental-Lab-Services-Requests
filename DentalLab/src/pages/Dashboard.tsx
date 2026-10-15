@@ -1,5 +1,4 @@
 import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getContext } from '@microsoft/power-apps/app';
 import './Dashboard.css';
 import {
   Dl_caserequestsService,
@@ -36,6 +35,7 @@ import {
 } from '../lib/dv';
 import {
   loadRefs,
+  loadUsersByIds,
   userName,
   serviceName,
   teethLabel,
@@ -44,7 +44,7 @@ import {
   type Refs,
 } from '../lib/refs';
 import { TableSkeleton, ErrorState, Pager, DateTimeInput, Select } from '../lib/ui';
-import { getUserRoles, isOwnCasesOnly, isViewOnly } from '../lib/roles';
+import { resolveCurrentUser, isOwnCasesOnly, isViewOnly } from '../lib/roles';
 import { useOnEscape } from '../lib/hooks';
 import { useToast } from '../lib/toast';
 import { ToothChart as ToothChart2D } from './ToothChart';
@@ -216,15 +216,17 @@ export function Dashboard() {
             maxPageSize: MAX_PAGE,
           }),
         ),
-        loadRefs(['users', 'services', 'specialities', 'serviceSteps']),
+        loadRefs(['services', 'specialities', 'serviceSteps']),
       ]);
-      // Patients come from the hospital-wide KSA Patients table, which can be
-      // far larger than this app's own case data — fetch only the ones these
-      // cases actually reference (see fetchPatientsByIds in lib/refs.ts).
-      const { patients } = await loadRefs(['patients'], {
-        patientIds: caseRows.map((c) => c._dl_patientksa_value),
-      });
-      const fullRefs: Refs = { ...r, patients };
+      // Patients come from the hospital-wide KSA Patients table, and users
+      // from the organization-wide Users table — both far larger than this
+      // app's own case data — so fetch only the rows these cases actually
+      // reference (see fetchPatientsByIds / loadUsersByIds in lib/refs.ts).
+      const [{ patients }, users] = await Promise.all([
+        loadRefs(['patients'], { patientIds: caseRows.map((c) => c._dl_patientksa_value) }),
+        loadUsersByIds(caseRows.map((c) => c._dl_doctor_value)),
+      ]);
+      const fullRefs: Refs = { ...r, patients, users };
       setCases(caseRows);
       setPatients(patients);
       setRefs(fullRefs);
@@ -276,50 +278,6 @@ export function Dashboard() {
     void loadLookups();
   }, [loadCases, loadLookups]);
 
-  // resolve the signed-in Power Apps user to a systemuser row (defaults the Doctor field)
-  useEffect(() => {
-    const pool = new Map<string, Systemusers>();
-    refs?.users.forEach((u) => pool.set(u.systemuserid, u));
-    doctors.forEach((d) => pool.set(d.systemuserid, d));
-    if (pool.size === 0) return;
-    let cancelled = false;
-    const norm = (s: string | undefined) =>
-      (s ?? '')
-        .toLowerCase()
-        .replace(/\(.*?\)/g, '')
-        .replace(/[^a-z0-9]+/g, ' ')
-        .trim();
-    void (async () => {
-      try {
-        const ctx = await getContext();
-        const u = ctx.user ?? {};
-        const oid = u.objectId?.toLowerCase().trim();
-        const upn = u.userPrincipalName?.toLowerCase().trim();
-        const fname = norm(u.fullName);
-        if (cancelled || (!oid && !upn && !fname)) return;
-        const users = [...pool.values()];
-        const match =
-          (oid && users.find((d) => d.azureactivedirectoryobjectid?.toLowerCase() === oid)) ||
-          (upn &&
-            users.find(
-              (d) =>
-                d.domainname?.toLowerCase() === upn ||
-                d.internalemailaddress?.toLowerCase() === upn,
-            )) ||
-          (fname && users.find((d) => norm(d.fullname) === fname)) ||
-          null;
-        if (match && !cancelled) {
-          setCurrentDoctor({ id: match.systemuserid, name: match.fullname ?? u.fullName ?? '' });
-        }
-      } catch {
-        /* host without a populated context — leave the Doctor field unset */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [refs, doctors]);
-
   // Dentist = sees/edits only cases where they're the assigned Doctor; Senior
   // Dentist and every other role with case access see all cases — see
   // lib/roles.ts isOwnCasesOnly for the exact rule (fails open on unknown roles).
@@ -327,21 +285,23 @@ export function Dashboard() {
   // PX Team = sees every case but can never create or change one — a
   // read-only oversight role (see lib/roles.ts isViewOnly).
   const [viewOnly, setViewOnly] = useState(false);
+
+  // resolve the signed-in Power Apps user to a systemuser row (defaults the
+  // Doctor field) and their roles — shared with App's own page-access lookup
+  // (see lib/roles.ts resolveCurrentUser), so it only runs once per session
   useEffect(() => {
-    if (!currentDoctor) return;
     let cancelled = false;
     void (async () => {
-      const roles = await getUserRoles(currentDoctor.id);
-      const names = roles.map((r) => r.name || '');
-      if (!cancelled) {
-        setOwnCasesOnly(isOwnCasesOnly(names));
-        setViewOnly(isViewOnly(names));
-      }
+      const { user, roleNames } = await resolveCurrentUser();
+      if (cancelled || !user) return;
+      setCurrentDoctor({ id: user.systemuserid, name: user.fullname });
+      setOwnCasesOnly(isOwnCasesOnly(roleNames));
+      setViewOnly(isViewOnly(roleNames));
     })();
     return () => {
       cancelled = true;
     };
-  }, [currentDoctor]);
+  }, []);
 
   const visibleCases = useMemo(
     () => (ownCasesOnly && currentDoctor ? cases.filter((c) => c._dl_doctor_value === currentDoctor.id) : cases),

@@ -81,6 +81,29 @@ const USER_MATCH_SELECT = [
 ];
 
 export async function resolveCurrentUserRoleNames(): Promise<string[]> {
+  return (await resolveCurrentUser()).roleNames;
+}
+
+export interface CurrentUser {
+  /** The signed-in user's DT New systemuser record, or `null` if it couldn't be matched. */
+  user: { systemuserid: string; fullname: string } | null;
+  /** Same semantics as `resolveCurrentUserRoleNames` — `[]` means unknown, not "no roles". */
+  roleNames: string[];
+}
+
+// The signed-in user and their roles can't change mid-session, so resolve them
+// once and share the result: App (page access) and Dashboard (Doctor default,
+// own-cases/view-only rules) both need it on startup, and previously each ran
+// its own lookup — including Dashboard downloading the entire Users table just
+// to find this one row.
+let currentUserPromise: Promise<CurrentUser> | null = null;
+
+export function resolveCurrentUser(): Promise<CurrentUser> {
+  currentUserPromise ??= resolveCurrentUserUncached();
+  return currentUserPromise;
+}
+
+async function resolveCurrentUserUncached(): Promise<CurrentUser> {
   try {
     const ctx = await getContext();
     const u = ctx.user ?? {};
@@ -132,8 +155,9 @@ export async function resolveCurrentUserRoleNames(): Promise<string[]> {
         '[roles] resolveCurrentUserRoleNames: could not match the signed-in user to a DT New systemuser record (checked AAD object id, UPN, full name) — role-based access will fail open.',
         { oid, upn, fname },
       );
-      return [];
+      return { user: null, roleNames: [] };
     }
+    const user = { systemuserid: match.systemuserid, fullname: match.fullname ?? u.fullName ?? '' };
     const roles = await getUserRoles(match.systemuserid);
     if (roles.length === 0) {
       console.warn(
@@ -145,10 +169,10 @@ export async function resolveCurrentUserRoleNames(): Promise<string[]> {
         roles.map((r) => r.name),
       );
     }
-    return roles.map((r) => r.name || '').filter(Boolean);
+    return { user, roleNames: roles.map((r) => r.name || '').filter(Boolean) };
   } catch (e) {
     console.warn('[roles] resolveCurrentUserRoleNames failed — role-based access will fail open:', e);
-    return [];
+    return { user: null, roleNames: [] };
   }
 }
 
@@ -175,10 +199,18 @@ function appRoleSuffix(name: string): string | null {
 }
 
 // Roles whose security-role spec grants visibility into every case, not just
-// ones the signed-in user created themselves (Admin/Manager, Senior Dentist,
-// Advisor, and Lab Supervisor all show "(All)"/"View All" in the access
-// matrix — only plain Dentist is restricted to its own records).
-const ALL_CASES_KEYWORDS = ['admin', 'manager', 'readall', 'seniordentist', 'advisor', 'labsupervisor'];
+// ones the signed-in user created themselves (System Customizer, Admin/Manager,
+// Senior Dentist, Advisor, and Lab Supervisor all show "(All)"/"View All" in
+// the access matrix — only plain Dentist is restricted to its own records).
+const ALL_CASES_KEYWORDS = [
+  'systemcustomizer',
+  'admin',
+  'manager',
+  'readall',
+  'seniordentist',
+  'advisor',
+  'labsupervisor',
+];
 
 /**
  * True only when the user's role(s) restrict them to cases they personally

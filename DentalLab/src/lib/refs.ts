@@ -85,6 +85,17 @@ const PATIENT_SELECT = [
  * slow initial loads once the case data itself was trimmed down.)
  */
 async function fetchPatientsByIds(ids: Iterable<string>): Promise<Refs['patients']> {
+  return fetchByIds<Opd_ksapatientses>(ids, 'opd_ksapatientsid', (filter) =>
+    safeRows(Opd_ksapatientsesService.getAll({ select: PATIENT_SELECT, filter })),
+  );
+}
+
+/** Fetch only the rows whose primary key is in `ids`, chunked so each $filter stays a reasonable length. */
+async function fetchByIds<T>(
+  ids: Iterable<string>,
+  idField: keyof T & string,
+  getAll: (filter: string) => Promise<T[]>,
+): Promise<Map<string, T>> {
   const unique = [...new Set(ids)].filter(Boolean);
   if (unique.length === 0) return new Map();
   const CHUNK = 50;
@@ -92,16 +103,40 @@ async function fetchPatientsByIds(ids: Iterable<string>): Promise<Refs['patients
   for (let i = 0; i < unique.length; i += CHUNK) chunks.push(unique.slice(i, i + CHUNK));
   const maps = await Promise.all(
     chunks.map(async (chunk) => {
-      const filter = chunk.map((id) => `opd_ksapatientsid eq ${id}`).join(' or ');
-      const rowsForChunk = await safeRows(
-        Opd_ksapatientsesService.getAll({ select: PATIENT_SELECT, filter }),
-      );
-      return indexBy(rowsForChunk, 'opd_ksapatientsid');
+      const filter = chunk.map((id) => `${idField} eq ${id}`).join(' or ');
+      return indexBy(await getAll(filter), idField);
     }),
   );
-  const merged = new Map<string, Opd_ksapatientses>();
-  for (const m of maps) for (const [id, p] of m) merged.set(id, p);
+  const merged = new Map<string, T>();
+  for (const m of maps) for (const [id, row] of m) merged.set(id, row);
   return merged;
+}
+
+const USER_SELECT = [
+  'systemuserid',
+  'fullname',
+  'azureactivedirectoryobjectid',
+  'domainname',
+  'internalemailaddress',
+];
+
+/**
+ * Only the Users rows with the given ids — for pages that just need display
+ * names for the users their records reference (e.g. each case's Doctor).
+ * The full `'users'` ref pulls every user in the environment (the whole
+ * organization, not just this app's users), and on a cold start — first open
+ * or a browser refresh, when the in-memory cache below is still empty — the
+ * page can't render until that entire download finishes. That's why the
+ * first load was slow while switching pages afterwards (cache warm) wasn't.
+ */
+export async function loadUsersByIds(
+  ids: Iterable<string | undefined | null>,
+): Promise<Refs['users']> {
+  return fetchByIds<Systemusers>(
+    [...ids].filter((id): id is string => !!id),
+    'systemuserid',
+    (filter) => safeRows(SystemusersService.getAll({ select: USER_SELECT, filter })),
+  );
 }
 
 const fetchers: Record<Exclude<RefKey, 'patients'>, () => Promise<Refs[RefKey]>> = {
@@ -119,13 +154,7 @@ const fetchers: Record<Exclude<RefKey, 'patients'>, () => Promise<Refs[RefKey]>>
     indexBy(
       await safeRows(
         SystemusersService.getAll({
-          select: [
-            'systemuserid',
-            'fullname',
-            'azureactivedirectoryobjectid',
-            'domainname',
-            'internalemailaddress',
-          ],
+          select: USER_SELECT,
           maxPageSize: MAX_PAGE,
         }),
       ),
