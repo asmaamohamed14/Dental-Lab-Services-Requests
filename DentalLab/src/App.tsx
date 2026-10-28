@@ -72,14 +72,14 @@ const PAGE_ACCESS_BY_ROLE_KEYWORD: Array<{ keyword: string; pages: PageId[] }> =
 // access control — a user can simultaneously hold roles from other apps in
 // the same tenant (e.g. "Pulse Admin", "HomeCare-Nurse"), and those must NOT
 // grant this app's pages just because they happen to contain a matched
-// keyword like "admin". Dataverse's own built-in "System Administrator" (the
-// environment's real admin role) is the one deliberate exception — it's
-// checked for an exact match, not a loose keyword, so nothing else slips in
-// through it.
+// keyword like "admin". Dataverse's own built-in "System Administrator" and
+// "System Customizer" roles are the deliberate exceptions — checked for an
+// exact match, not a loose keyword, so nothing else slips in through them.
 const APP_ROLE_PREFIX = 'dentallabrequest';
 
 function isSystemAdministrator(name: string): boolean {
-  return name.toLowerCase().replace(/[^a-z]/g, '') === 'systemadministrator';
+  const key = name.toLowerCase().replace(/[^a-z]/g, '');
+  return key === 'systemadministrator' || key === 'systemcustomizer';
 }
 
 function pagesForRoleName(name: string): PageId[] {

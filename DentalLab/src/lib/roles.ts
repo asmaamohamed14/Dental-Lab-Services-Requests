@@ -180,17 +180,18 @@ async function resolveCurrentUserUncached(): Promise<CurrentUser> {
 // can simultaneously hold roles from other apps/modules in the same tenant
 // (e.g. "Pulse Admin", "HomeCare-Nurse"), and those must NOT affect DentalLab
 // Pro's access rules just because they happen to contain a matched keyword
-// like "admin". Dataverse's own built-in "System Administrator" is the one
-// deliberate exception, matched exactly (not a loose keyword) so nothing else
-// slips in through it.
+// like "admin". Dataverse's own built-in "System Administrator" and "System
+// Customizer" roles are the deliberate exceptions, matched exactly (not a
+// loose keyword) so nothing else slips in through them.
 const APP_ROLE_PREFIX = 'dentallabrequest';
 
 function isSystemAdministrator(name: string): boolean {
-  return name.toLowerCase().replace(/[^a-z]/g, '') === 'systemadministrator';
+  const key = name.toLowerCase().replace(/[^a-z]/g, '');
+  return key === 'systemadministrator' || key === 'systemcustomizer';
 }
 
 /** Returns the app-specific suffix (e.g. "dentist"), or "*" for a Dataverse
- * System Administrator (always treated as the broadest access), or `null`
+ * System Administrator / System Customizer (always treated as the broadest access), or `null`
  * if the role belongs to neither category and should be ignored entirely. */
 function appRoleSuffix(name: string): string | null {
   if (isSystemAdministrator(name)) return '*';

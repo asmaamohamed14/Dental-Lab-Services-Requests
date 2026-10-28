@@ -22,8 +22,8 @@ import { deserializeMultiSelectPicklistFields, serializeMultiSelectPicklistField
 import type { IGetAllOptions, IGetOptions } from '../generated/models/CommonModels';
 
 /** The Dataverse environment every table actually lives in — NOT this app's home environment. */
-export const TARGET_ORG = 'https://org19eaa06a.crm4.dynamics.com';
-// export const TARGET_ORG = 'https://org319b4ea9.crm4.dynamics.com';
+// export const TARGET_ORG = 'https://org19eaa06a.crm4.dynamics.com';
+export const TARGET_ORG = 'https://org319b4ea9.crm4.dynamics.com';
 
 /**
  * The connector's `@odata.nextLink` wraps the real Dataverse continuation query inside
