@@ -166,6 +166,7 @@ export const REMAKE_FLAG = {
 
 export const SHADES: Array<{ value: number; label: string }> = [
   'A1', 'A2', 'A3', 'A3.5', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D2', 'D3', 'D4',
+  'BL1', 'BL2', 'BL3', 'BL4',
 ].map((label, i) => ({ value: 121840000 + i, label }));
 
 /** FDI tooth numbers in option-set order (choice value = 121840000 + index). */

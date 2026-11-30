@@ -293,12 +293,19 @@ export function patientName(refs: Refs, rec: PatientRefFields | undefined): stri
   return alt?.dl_patientname || alt?.dl_name || 'N/A';
 }
 
+export function patientCode(refs: Refs, rec: PatientRefFields | undefined): string {
+  if (!rec) return '';
+  const id = rec._dl_patientksa_value || rec._dl_opd_ksapatients_value;
+  const p = id ? refs.patients.get(id) : undefined;
+  return p?.opd_patientcode || '';
+}
+
 export function patientMeta(refs: Refs, rec: PatientRefFields | undefined): string {
   if (!rec) return '';
   const id = rec._dl_patientksa_value || rec._dl_opd_ksapatients_value;
   const p = id ? refs.patients.get(id) : undefined;
   if (!p) return '';
-  return [p.cr18c_patientbu || p.opd_patientcode, p.opd_phonenumber].filter(Boolean).join(' | ');
+  return [p.opd_patientcode, p.opd_phonenumber].filter(Boolean).join(' | ');
 }
 
 /**

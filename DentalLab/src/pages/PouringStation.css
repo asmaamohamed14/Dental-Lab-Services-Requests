@@ -227,6 +227,12 @@
 .pour-card.is-new .pour-card-tag { background: linear-gradient(var(--gold-dark), var(--gold-light)); }
 .pour-card.is-prog .pour-card-tag { background: var(--info); }
 .pour-card.is-done .pour-card-tag { background: var(--success); }
+.pour-card-code {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--dim);
+}
 .pour-card-case {
   font-family: var(--sans);
   font-weight: 800;

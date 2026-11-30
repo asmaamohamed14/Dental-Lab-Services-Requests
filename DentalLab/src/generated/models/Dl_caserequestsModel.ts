@@ -18,7 +18,11 @@ export const Dl_caserequestsdl_newshade = {
   121840012: 'C4',
   121840013: 'D2',
   121840014: 'D3',
-  121840015: 'D4'
+  121840015: 'D4',
+  121840016: 'BL1',
+  121840017: 'BL2',
+  121840018: 'BL3',
+  121840019: 'BL4'
 } as const;
 export type Dl_caserequestsdl_newshade = keyof typeof Dl_caserequestsdl_newshade;
 export const Dl_caserequestsdl_remakeflag = {
@@ -42,7 +46,11 @@ export const Dl_caserequestsdl_shade = {
   121840012: 'C4',
   121840013: 'D2',
   121840014: 'D3',
-  121840015: 'D4'
+  121840015: 'D4',
+  121840016: 'BL1',
+  121840017: 'BL2',
+  121840018: 'BL3',
+  121840019: 'BL4'
 } as const;
 export type Dl_caserequestsdl_shade = keyof typeof Dl_caserequestsdl_shade;
 export const Dl_caserequestsdl_status = {

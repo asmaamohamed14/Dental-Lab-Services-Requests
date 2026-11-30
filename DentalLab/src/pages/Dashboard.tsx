@@ -817,9 +817,7 @@ export function Dashboard() {
                     ? patients.get(c._dl_patientksa_value)
                     : undefined;
                   const pName = p?.opd_patientname || c.dl_patientksaname || '-';
-                  const pMeta = [p?.cr18c_patientbu || p?.opd_patientcode, p?.opd_phonenumber]
-                    .filter(Boolean)
-                    .join(' | ');
+                  const pMeta = [p?.opd_patientcode, p?.opd_phonenumber].filter(Boolean).join(' | ');
                   const isOpen = expanded.has(c.dl_caserequestid);
                   const info = stepCache.get(c.dl_caserequestid);
                   const req = fmtDateTimeParts(c.dl_requestdatetime);
@@ -1135,8 +1133,7 @@ export function Dashboard() {
                               {form.patientName || p?.opd_patientname || 'Unknown Patient'}
                             </span>
                             <span className="dash-pt-meta">
-                              Code: {p?.cr18c_patientbu || p?.opd_patientcode || 'N/A'} · Phone:{' '}
-                              {p?.opd_phonenumber || 'N/A'}
+                              Code: {p?.opd_patientcode || 'N/A'} · Phone: {p?.opd_phonenumber || 'N/A'}
                             </span>
                           </span>
                         </div>
@@ -1176,8 +1173,7 @@ export function Dashboard() {
                             >
                               <span className="dash-pt-name">{p.opd_patientname || 'Unknown'}</span>
                               <span className="dash-pt-meta">
-                                Code: {p.cr18c_patientbu || p.opd_patientcode || 'N/A'} · Phone:{' '}
-                                {p.opd_phonenumber || 'N/A'}
+                                Code: {p.opd_patientcode || 'N/A'} · Phone: {p.opd_phonenumber || 'N/A'}
                               </span>
                             </button>
                           ))}

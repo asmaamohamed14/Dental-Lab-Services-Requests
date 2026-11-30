@@ -178,6 +178,12 @@
 .prod-card.prod-status-fail-remake .prod-card-tag { background: var(--danger); }
 .prod-card.prod-status-done .prod-card-tag { background: var(--success); }
 .prod-card.prod-status-new .prod-card-tag { background: var(--gold-dark); }
+.prod-card-code {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--dim);
+}
 .prod-card-case {
   font-family: var(--sans);
   font-weight: 800;
@@ -1077,8 +1083,9 @@
   line-height: 1.35;
 }
 .prod-fact-val i { color: var(--gold-dark); margin-right: 6px; }
-.prod-fact-wide { grid-column: 1 / -1; }
-.prod-fact-wide .prod-fact-val { font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prod-fact-wide { grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--s-2); }
+.prod-fact-wide .dl-label { white-space: nowrap; }
+.prod-fact-wide .prod-fact-val { font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0; }
 
 /* Assigned Technician search-by-name picker */
 .prod-tech-search { position: relative; }

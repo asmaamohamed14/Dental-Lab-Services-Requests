@@ -4,7 +4,7 @@ import { Dl_pouringsService } from '../lib/crossOrgServices';
 import type { Dl_pourings } from '../generated/models/Dl_pouringsModel';
 import { Dl_caserequestsdl_status } from '../generated/models/Dl_caserequestsModel';
 import { rows, fmtDate, POURING_STATUS, MAX_PAGE } from '../lib/dv';
-import { loadRefs, caseRecord, patientName, type Refs } from '../lib/refs';
+import { loadRefs, caseRecord, patientName, patientCode, type Refs } from '../lib/refs';
 import { ListSkeleton, ErrorState, Pager } from '../lib/ui';
 import { useOnEscape } from '../lib/hooks';
 import { useToast } from '../lib/toast';
@@ -32,10 +32,10 @@ function statusKey(status: string): string {
 }
 
 const FILTERS: Array<{ key: string; label: string }> = [
+  { key: 'new', label: 'New' },
   { key: 'remake', label: 'Remake' },
   { key: 'fail-remake', label: 'Fail Remake' },
   { key: 'rejected', label: 'Rejected' },
-  { key: 'new', label: 'New' },
   { key: 'prog', label: 'In Progress' },
   { key: 'done', label: 'Done' },
   { key: 'other', label: 'Other' },
@@ -106,6 +106,10 @@ export function PouringStation() {
   const patientOf = (t: Dl_pourings) => {
     const c = refs ? caseRecord(refs, t._dl_case_value) : undefined;
     return refs && c ? patientName(refs, c) : '';
+  };
+  const patientCodeOf = (t: Dl_pourings) => {
+    const c = refs ? caseRecord(refs, t._dl_case_value) : undefined;
+    return refs && c ? patientCode(refs, c) : '';
   };
   const statusOf = (t: Dl_pourings): string => {
     const c = refs ? caseRecord(refs, t._dl_case_value) : undefined;
@@ -245,6 +249,9 @@ export function PouringStation() {
                       <span className="pour-card-title">
                         <span className="pour-card-tag" aria-hidden="true" />
                         <span className="pour-card-case">{patientOf(t) || 'Unknown Patient'}</span>
+                        {patientCodeOf(t) && (
+                          <span className="pour-card-code">{patientCodeOf(t)}</span>
+                        )}
                       </span>
                       <span className={`dl-badge pour-card-badge ${caseStatusClass(cs)}`}>{cs}</span>
                     </span>

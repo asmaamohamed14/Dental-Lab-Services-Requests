@@ -3,7 +3,7 @@ import './ProductionHub.css';
 import { Dl_casestepsService, Dl_caserequestsService, Dl_techniciansService } from '../lib/crossOrgServices';
 import type { Dl_casesteps } from '../generated/models/Dl_casestepsModel';
 import type { Systemusers } from '../generated/models/SystemusersModel';
-import { Dl_caserequestsdl_status } from '../generated/models/Dl_caserequestsModel';
+import { Dl_caserequestsdl_status, Dl_caserequestsdl_shade } from '../generated/models/Dl_caserequestsModel';
 import {
   rows,
   fmtDate,
@@ -25,6 +25,7 @@ import {
   delayReasonName,
   caseName,
   caseRecord,
+  patientCode,
   teethLabel,
   stepName,
   stepSeq,
@@ -65,12 +66,16 @@ interface CaseGroup {
   id: string;
   name: string;
   patient: string;
+  patientCode: string;
   doctor: string;
   service: string;
   subSpeciality: string;
   delivery: string;
   deliveryRaw?: string;
   status: string;
+  priority: string;
+  shade: string;
+  requestDate: string;
   teeth: string;
   clinicalDescription: string;
   pendingRemake: boolean;
@@ -111,12 +116,17 @@ function buildGroups(steps: Dl_casesteps[], refs: Refs): CaseGroup[] {
         id: cid,
         name: caseName(refs, cid) || 'N/A',
         patient: patientName(refs, c),
+        patientCode: patientCode(refs, c),
         doctor: userName(refs, c?._dl_doctor_value),
         service: serviceName(refs, c?._dl_services_value),
         subSpeciality: specialityName(refs, c?._dl_subspeciality_value),
         delivery: c?.dl_deliverydate ? fmtDate(c.dl_deliverydate) : 'N/A',
         deliveryRaw: c?.dl_deliverydate ?? undefined,
         status: c?.dl_status != null ? (Dl_caserequestsdl_status[c.dl_status] ?? 'New') : 'New',
+        priority:
+          c?.dl_priority === 3 ? 'Top Priority' : c?.dl_priority === 2 ? 'Urgent' : 'Normal',
+        shade: c?.dl_shade != null ? (Dl_caserequestsdl_shade[c.dl_shade] ?? '') : '',
+        requestDate: c?.dl_requestdatetime ? fmtDate(c.dl_requestdatetime) : 'N/A',
         teeth: teethLabel(c?.dl_tooth21),
         clinicalDescription: c?.dl_clinicaldescription || '',
         pendingRemake: c?.dl_remakeflag === REMAKE_FLAG.Yes,
@@ -486,6 +496,16 @@ export function ProductionHub() {
             dl_status: CASE_STATUS.Done,
           } as CaseUpdate),
         );
+      } else if (selected.c.status.toLowerCase() === 'done') {
+        // A previously-completed step was reopened (status changed away from
+        // Done) after the case itself had already been marked Done — without
+        // this, the case badge keeps showing "Done" forever even though its
+        // steps are no longer all complete.
+        writes.push(
+          Dl_caserequestsService.update(selected.c.id, {
+            dl_status: CASE_STATUS.New,
+          } as CaseUpdate),
+        );
       }
       await Promise.all(writes);
       draftsRef.current.clear();
@@ -675,6 +695,7 @@ export function ProductionHub() {
                     <span className="prod-card-title">
                       <span className="prod-card-tag" aria-hidden="true" />
                       <span className="prod-card-case">{c.patient || 'Unknown Patient'}</span>
+                      {c.patientCode && <span className="prod-card-code">{c.patientCode}</span>}
                     </span>
                     <span
                       className={`dl-badge prod-card-badge prod-status-${c.status
@@ -688,7 +709,11 @@ export function ProductionHub() {
                     <span className="prod-card-sub-ico">
                       <i className="fa-solid fa-file-signature" aria-hidden="true" />
                     </span>
-                    <span className="prod-card-sub-text">Case {c.name}</span>
+                    <span className="prod-card-sub-text">
+                      Case {c.name}
+                      {c.service && c.service !== 'N/A' ? ` · ${c.service}` : ''}
+                      {c.shade ? ` · Shade ${c.shade}` : ''}
+                    </span>
                   </span>
                   <span className="prod-card-prog">
                     <span className="prod-card-prog-bar">
@@ -919,17 +944,23 @@ export function ProductionHub() {
                   </div>
                   <div className="prod-case-facts">
                     <Fact label="Patient" value={detail.c.patient} icon="user" />
+                    {detail.c.patientCode && (
+                      <Fact label="Patient Code" value={detail.c.patientCode} icon="id-card" />
+                    )}
                     <Fact label="Service" value={detail.c.service} icon="wrench" />
                     <Fact label="Teeth" value={detail.c.teeth} icon="tooth" accent />
                     <Fact label="Doctor" value={detail.c.doctor} icon="user-doctor" />
                     <Fact label="Speciality" value={detail.c.subSpeciality} icon="hospital" />
                     <Fact label="Due Date" value={detail.c.delivery} icon="calendar-days" danger />
+                    <Fact label="Priority" value={detail.c.priority} icon="flag" />
+                    <Fact label="Status" value={detail.c.status} icon="circle-info" />
+                    {detail.c.shade && <Fact label="Shade" value={detail.c.shade} icon="palette" />}
+                    <Fact label="Request Date" value={detail.c.requestDate} icon="calendar-day" />
                     {detail.c.clinicalDescription && (
                       <Fact
                         label="Clinical Description"
                         value={detail.c.clinicalDescription}
                         icon="file-lines"
-                        wide
                       />
                     )}
                   </div>
